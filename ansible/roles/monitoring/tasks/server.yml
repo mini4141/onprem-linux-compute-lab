@@ -30,6 +30,9 @@
     remote_src: true
     creates: /usr/local/bin/loki-linux-amd64
 
+- name: Loki binary is executable (the zip keeps no mode bits)
+  ansible.builtin.file: { path: /usr/local/bin/loki-linux-amd64, mode: "0755" }
+
 - name: Grafana
   ansible.builtin.unarchive:
     src: "https://dl.grafana.com/oss/release/grafana-{{ grafana_version }}.linux-amd64.tar.gz"
@@ -111,3 +114,15 @@
 - name: Prometheus has config and rules that pass promtool
   ansible.builtin.command: /usr/local/bin/promtool check config /etc/prometheus/prometheus.yml
   changed_when: false
+
+- name: Loki, Prometheus, Alertmanager and Grafana answer
+  ansible.builtin.uri: { url: "{{ item }}", status_code: 200 }
+  loop:
+    - http://127.0.0.1:3100/ready
+    - http://127.0.0.1:9090/-/ready
+    - http://127.0.0.1:9093/-/ready
+    - http://127.0.0.1:3000/api/health
+  register: mon_ready
+  until: mon_ready.status == 200
+  retries: 30
+  delay: 3

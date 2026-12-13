@@ -31,6 +31,9 @@
     remote_src: true
     creates: /usr/local/bin/alloy-linux-amd64
 
+- name: Alloy binary is executable (the zip keeps no mode bits)
+  ansible.builtin.file: { path: /usr/local/bin/alloy-linux-amd64, mode: "0755" }
+
 - name: Alloy config
   ansible.builtin.template: { src: config.alloy.j2, dest: /etc/alloy/config.alloy, mode: "0644" }
   notify: Restart alloy
@@ -40,8 +43,15 @@
   vars:
     unit_desc: Grafana Alloy log shipper
     unit_exec: /usr/local/bin/alloy-linux-amd64 run --storage.path=/var/lib/alloy --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy
-    unit_memory: 160M
+    unit_memory: 256M
   notify: Restart alloy
 
 - name: Alloy enabled
   ansible.builtin.systemd_service: { name: alloy, enabled: true, state: started, daemon_reload: true }
+
+- name: Alloy is ready (systemd reports started before a bad binary dies)
+  ansible.builtin.uri: { url: "http://127.0.0.1:12345/-/ready", status_code: 200 }
+  register: alloy_ready
+  until: alloy_ready.status == 200
+  retries: 20
+  delay: 3

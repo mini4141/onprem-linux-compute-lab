@@ -17,3 +17,4 @@ One line each: date, decision, reason.
 - 2026-12-13: Helm lint runs in the `alpine/helm` container; k3s nodes use Helm v4.3.3.
 - 2026-12-13: Jenkins apt repo signed with the jenkins.io-2026 key (the 2023 key no longer verifies the Release file).
 - 2026-12-13: /etc/hosts entries are managed on EC2 only. In containers Docker's embedded DNS resolves node1..node4 and Docker rewrites /etc/hosts on every restart.
+- 2026-12-13: Alloy gets 256 MB and replays 1 h of journal on start; with 160 MB and 12 h it swapped at its cap and never opened its port. The playbook now checks readiness of Alloy, Loki, Prometheus, Alertmanager and Grafana, because systemd reports a unit started before a bad binary exits.

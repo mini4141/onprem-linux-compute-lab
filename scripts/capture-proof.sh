@@ -13,7 +13,7 @@ shoot() {  # shoot <out-dir> <prefix> <docker network args...> -- <jenkins> <gra
   local net=(); while [[ $1 != -- ]]; do net+=("$1"); shift; done; shift
   mkdir -p "$out"
   docker run --rm --label "project=${SLUG}" "${net[@]}" -v "$(pwd_win):/work" -w /work \
-    "${PLAYWRIGHT_IMAGE}" python3 scripts/screenshots.py "$out" "$prefix" "$@"
+    "${PLAYWRIGHT_IMAGE}" bash -c 'pip install -q --break-system-packages playwright==1.57.0 2>/dev/null && python3 scripts/screenshots.py "$@"' _ "$out" "$prefix" "$@"
 }
 
 case "$phase" in
