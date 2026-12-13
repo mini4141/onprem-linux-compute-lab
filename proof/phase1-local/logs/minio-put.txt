@@ -1,0 +1,64 @@
+## mc admin info lab
+●  node1:9000
+   Uptime: 29 minutes 
+   Version: <development>
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  node2:9000
+   Uptime: 29 minutes 
+   Version: <development>
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  node3:9000
+   Uptime: 29 minutes 
+   Version: <development>
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  node4:9000
+   Uptime: 29 minutes 
+   Version: <development>
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+┌──────┬───────────────────────┬─────────────────────┬──────────────┐
+│ Pool │ Drives Usage          │ Erasure stripe size │ Erasure sets │
+│ 1st  │ 3.0% (total: 5.9 GiB) │ 4                   │ 1            │
+└──────┴───────────────────────┴─────────────────────┴──────────────┘
+
+454 B Used, 1 Bucket, 9 Objects
+4 drives online, 0 drives offline, EC:2
+## put an object
+`/tmp/smoke.txt` -> `lab/results/smoke/node1-smoke.txt`
+┌───────┬─────────────┬──────────┬─────────┐
+│ Total │ Transferred │ Duration │ Speed   │
+│ 21 B  │ 21 B        │ 00m00s   │ 496 B/s │
+└───────┴─────────────┴──────────┴─────────┘
+## mc ls --recursive lab/results
+[2026-12-13 09:37:45 UTC]    67B STANDARD k3s/hello.json
+[2026-12-13 09:56:33 UTC]    44B STANDARD slurm/1/result_1_0.txt
+[2026-12-13 09:56:33 UTC]    48B STANDARD slurm/1/result_1_1.txt
+[2026-12-13 09:56:33 UTC]    48B STANDARD slurm/1/result_1_2.txt
+[2026-12-13 09:56:33 UTC]    48B STANDARD slurm/1/result_1_3.txt
+[2026-12-13 09:57:03 UTC]    49B STANDARD slurm/1/result_1_4.txt
+[2026-12-13 09:57:03 UTC]    50B STANDARD slurm/1/result_1_5.txt
+[2026-12-13 09:57:02 UTC]    50B STANDARD slurm/1/result_1_6.txt
+[2026-12-13 09:57:02 UTC]    50B STANDARD slurm/1/result_1_7.txt
+[2026-12-13 09:57:32 UTC]    44B STANDARD slurm/6/result_6_0.txt
+[2026-12-13 09:57:32 UTC]    48B STANDARD slurm/6/result_6_1.txt
+[2026-12-13 09:57:32 UTC]    48B STANDARD slurm/6/result_6_2.txt
+[2026-12-13 09:57:32 UTC]    48B STANDARD slurm/6/result_6_3.txt
+[2026-12-13 09:58:02 UTC]    49B STANDARD slurm/6/result_6_4.txt
+[2026-12-13 09:58:02 UTC]    50B STANDARD slurm/6/result_6_5.txt
+[2026-12-13 09:58:02 UTC]    50B STANDARD slurm/6/result_6_6.txt
+[2026-12-13 09:58:02 UTC]    50B STANDARD slurm/6/result_6_7.txt
+[2026-12-13 09:58:26 UTC]    21B STANDARD smoke/node1-smoke.txt
+## object written by the k3s job
+{"writer":"k3s job","node":"node3","release":"hello","revision":1}
+drives_online=4

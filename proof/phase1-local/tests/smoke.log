@@ -1,0 +1,6 @@
+[09:58:06] PASS slurm job array (8/8)
+[09:58:21] PASS jenkins pipeline on an agent
+[09:58:25] PASS k3s 3 Ready nodes + helm app
+[09:58:28] PASS minio 4 drives, put and list
+[09:58:35] PASS base OS firewall, XFS, sshd
+[09:58:36] PASS health report all OK

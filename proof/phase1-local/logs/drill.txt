@@ -1,0 +1,36 @@
+# Node failure drill (local), victim: node3, 2026-12-13T10:03:40Z
+[t+  1s] pre-check
+[t+  3s] OK  Slurm node3 idle
+[t+  5s] OK  agent-node3 and agent-node4 online
+    NODELIST   NODES PARTITION STATE 
+    node2          1    batch* idle  
+    node3          1    batch* idle  
+[t+  5s] start a long Jenkins build pinned to agent-node3 for its first attempt
+[t+ 16s] OK  build running on agent-node3
+[t+ 18s] build #3 is running on agent-node3; agent-node4 back online
+[t+ 26s] >>> stopping node3
+[t+ 44s] OK  Alertmanager: NodeDown firing for node3
+[t+ 50s] OK  Slurm: node3 drained (idle)
+[t+ 51s] Slurm state now: drained*
+[t+124s] OK  Jenkins build #3 re-queued and passed
+    Running on agent-node3 in /var/lib/jenkins-agent/workspace/sample-ci
+    build host: node3  extra work: 60s
+    agent-node3 seems to be removed or offline (hudson.remoting.ChannelClosedException: Channel "hudson.remoting.Channel@e95e1af:agent-node3": Remote call on agent-node3 failed. The channel is closing down or has closed down); will wait for 20 sec for it to come back online
+    agent-node3 has been removed or offline for 20 sec; assuming it is not coming back, and terminating shell step
+    Timeout waiting for agent to come back
+    Retrying
+    Running on agent-node4 in /var/lib/jenkins-agent/workspace/sample-ci
+    build host: node4  extra work: 60s
+    Built on agent-node4
+[t+125s] outage handled in 96s
+[t+125s] >>> starting node3 again
+[t+129s] OK  node exporter on node3 scraped again
+[t+135s] OK  Alertmanager: NodeDown resolved
+[t+141s] OK  Slurm: node3 resumed (idle)
+[t+142s] OK  Jenkins agent-node3 back online
+[t+143s] OK  k3s node node3 Ready
+[t+143s] OK  MinIO 4/4 drives online
+    NODELIST   NODES PARTITION STATE 
+    node2          1    batch* idle  
+    node3          1    batch* idle  
+[t+144s] drill complete: recovered 115s after the stop

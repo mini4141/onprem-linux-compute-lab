@@ -1,0 +1,100 @@
+################ node1
+## nft list table inet olcl_fw
+table inet olcl_fw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		ip saddr 172.30.9.0/24 accept
+		ip saddr { 10.42.0.0/15 } accept
+		counter packets 0 bytes 0 comment "dropped inbound"
+	}
+}
+## XFS data volume
+/srv/data /dev/loop2 xfs    rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+meta-data=/dev/loop2             isize=512    agcount=4, agsize=196608 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+## sshd effective config
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowgroups ops
+## chrony / auditd
+active
+inactive
+################ node2
+## nft list table inet olcl_fw
+table inet olcl_fw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		ip saddr 172.30.9.0/24 accept
+		ip saddr { 10.42.0.0/15 } accept
+		counter packets 0 bytes 0 comment "dropped inbound"
+	}
+}
+## XFS data volume
+/srv/data /dev/loop5 xfs    rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+meta-data=/dev/loop5             isize=512    agcount=4, agsize=196608 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+## sshd effective config
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowgroups ops
+## chrony / auditd
+active
+inactive
+################ node3
+## nft list table inet olcl_fw
+table inet olcl_fw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		ip saddr 172.30.9.0/24 accept
+		ip saddr { 10.42.0.0/15 } accept
+		counter packets 0 bytes 0 comment "dropped inbound"
+	}
+}
+## XFS data volume
+/srv/data /dev/loop3 xfs    rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+meta-data=/dev/loop3             isize=512    agcount=4, agsize=196608 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+## sshd effective config
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowgroups ops
+## chrony / auditd
+active
+inactive
+################ node4
+## nft list table inet olcl_fw
+table inet olcl_fw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		ip saddr 172.30.9.0/24 accept
+		ip saddr { 10.42.0.0/15 } accept
+		counter packets 0 bytes 0 comment "dropped inbound"
+	}
+}
+## XFS data volume
+/srv/data /dev/loop4 xfs    rw,relatime,inode64,logbufs=8,logbsize=32k,noquota
+meta-data=/dev/loop4             isize=512    agcount=4, agsize=196608 blks
+         =                       sectsz=512   attr=2, projid32bit=1
+## sshd effective config
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowgroups ops
+## chrony / auditd
+active
+inactive

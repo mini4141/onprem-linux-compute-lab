@@ -1,0 +1,9 @@
+PASS  ansible-idempotency
+PASS  ansible-lint
+PASS  drill
+PASS  helm-lint
+PASS  molecule-base
+PASS  molecule-slurm
+PASS  python-unit
+PASS  smoke
+PASS  terraform-validate

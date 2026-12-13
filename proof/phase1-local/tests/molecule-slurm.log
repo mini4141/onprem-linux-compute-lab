@@ -1,0 +1,395 @@
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: oneline has been deprecated. Use another callback plugin, or vendor and/or move the oneline callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
+
+oneline
+
+[DEPRECATION WARNING]: tree has been deprecated. Use another callback plugin, or vendor and/or move the tree callback to a collection. This feature will be removed from ansible-core version 2.23.
+Origin: <unknown>
+
+tree
+
+INFO     [default > discovery] scenario test matrix: destroy, create, converge, idempotence, verify, destroy
+INFO     [default > prerun] Performing prerun with role_name_check=0...
+INFO     [default > destroy] Executing
+INFO     Sanity checks: 'docker'
+
+PLAY [Destroy] *****************************************************************
+
+TASK [Set async_dir for HOME env] **********************************************
+ok: [localhost]
+
+TASK [Destroy molecule instance(s)] ********************************************
+changed: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Wait for instance(s) deletion to complete] *******************************
+FAILED - RETRYING: [localhost]: Wait for instance(s) deletion to complete (299 retries left).
+ok: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Delete docker networks(s)] ***********************************************
+skipping: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+INFO     [default > destroy] Executed: Successful
+INFO     [default > create] Executing
+
+PLAY [Create] ******************************************************************
+
+TASK [Set async_dir for HOME env] **********************************************
+ok: [localhost]
+
+TASK [Log into a Docker registry] **********************************************
+skipping: [localhost] => (item=(censored due to no_log))
+skipping: [localhost]
+
+TASK [Check presence of custom Dockerfiles] ************************************
+ok: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Create Dockerfiles from image names] *************************************
+skipping: [localhost] => (item=None)
+skipping: [localhost]
+
+TASK [Synchronization the context] *********************************************
+skipping: [localhost] => (item=None)
+skipping: [localhost]
+
+TASK [Discover local Docker images] ********************************************
+ok: [localhost] => (item=unix:///var/run/docker.sock)
+
+TASK [Create docker network(s)] ************************************************
+skipping: [localhost]
+
+TASK [Build an Ansible compatible image (new)] *********************************
+skipping: [localhost] => (item=molecule_local/olcl-node:1.0)
+skipping: [localhost]
+
+TASK [Determine the CMD directives] ********************************************
+ok: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Create molecule instance(s)] *********************************************
+changed: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Wait for instance(s) creation to complete] *******************************
+FAILED - RETRYING: [localhost]: Wait for instance(s) creation to complete (299 retries left).
+changed: [localhost] => (item=olcl-molecule-slurm)
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=6    changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+
+INFO     [default > create] Executed: Successful
+INFO     [default > converge] Executing
+
+PLAY [Converge] ****************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Set the hostname (cloud machines; containers get it from compose)] ***
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/group_vars/all.yml:20:15
+
+18
+19 # Cluster layout
+20 in_container: "{{ ansible_virtualization_type | default('') in ['docker', 'container', 'podman'] }}"
+                 ^ column 15
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Every node resolves the others by name (containers use Docker DNS, which rewrites /etc/hosts on restart)] ***
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Install base packages] ********************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Ops group] ********************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Ops user (same uid on every node so Slurm and munge agree)] *******
+changed: [olcl-molecule-slurm]
+
+TASK [base : Ops user may use sudo without a password (keys only, no passwords anywhere)] ***
+changed: [olcl-molecule-slurm]
+
+TASK [base : SSH privilege separation dir (needed by sshd -t)] *****************
+ok: [olcl-molecule-slurm]
+
+TASK [base : SSH hardening (no root, no passwords, ops group only)] ************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Audit rules for identity, sudo and sshd changes] ******************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Auditd runs on real machines (the kernel audit log is host-wide, so not in containers)] ***
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Chrony time sync] *************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Chrony never steps the shared clock inside a container] ***********
+changed: [olcl-molecule-slurm]
+
+TASK [base : Chrony enabled] ***************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Loop image stands in for the data disk (local only)] **************
+changed: [olcl-molecule-slurm]
+
+TASK [base : XFS filesystem on the data disk] **********************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Mount the data disk] **********************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Firewall ruleset (own table; leaves k3s and Docker rules alone)] ***
+changed: [olcl-molecule-slurm]
+
+TASK [base : Firewall unit] ****************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [base : Firewall enabled] *************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm and munge packages] ****************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Munge key exists on the controller] ******************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Read the munge key] **********************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Same munge key on every node] ************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Munge running] ***************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm spool and log directories] *********************************
+changed: [olcl-molecule-slurm] => (item=/var/spool/slurmctld)
+changed: [olcl-molecule-slurm] => (item=/var/spool/slurmd)
+ok: [olcl-molecule-slurm] => (item=/var/log/slurm)
+
+TASK [slurm : Results directory on the XFS data disk] **************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm config (slurm.conf)] ***************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/roles/slurm/templates/slurm.conf.j2
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Job directory] ***************************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Job array demo script] *******************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm controller running] ****************************************
+changed: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm compute daemon running] ************************************
+changed: [olcl-molecule-slurm]
+
+RUNNING HANDLER [base : Restart chrony] ****************************************
+changed: [olcl-molecule-slurm]
+
+RUNNING HANDLER [base : Restart ssh] *******************************************
+skipping: [olcl-molecule-slurm]
+
+RUNNING HANDLER [base : Load audit rules] **************************************
+skipping: [olcl-molecule-slurm]
+
+RUNNING HANDLER [base : Reload firewall] ***************************************
+changed: [olcl-molecule-slurm]
+
+RUNNING HANDLER [slurm : Restart munge] ****************************************
+changed: [olcl-molecule-slurm]
+
+RUNNING HANDLER [slurm : Restart slurmctld] ************************************
+changed: [olcl-molecule-slurm]
+
+RUNNING HANDLER [slurm : Restart slurmd] ***************************************
+changed: [olcl-molecule-slurm]
+
+PLAY RECAP *********************************************************************
+olcl-molecule-slurm        : ok=34   changed=30   unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+
+INFO     [default > converge] Executed: Successful
+INFO     [default > idempotence] Executing
+
+PLAY [Converge] ****************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Set the hostname (cloud machines; containers get it from compose)] ***
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/group_vars/all.yml:20:15
+
+18
+19 # Cluster layout
+20 in_container: "{{ ansible_virtualization_type | default('') in ['docker', 'container', 'podman'] }}"
+                 ^ column 15
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Every node resolves the others by name (containers use Docker DNS, which rewrites /etc/hosts on restart)] ***
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Install base packages] ********************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Ops group] ********************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Ops user (same uid on every node so Slurm and munge agree)] *******
+ok: [olcl-molecule-slurm]
+
+TASK [base : Ops user may use sudo without a password (keys only, no passwords anywhere)] ***
+ok: [olcl-molecule-slurm]
+
+TASK [base : SSH privilege separation dir (needed by sshd -t)] *****************
+ok: [olcl-molecule-slurm]
+
+TASK [base : SSH hardening (no root, no passwords, ops group only)] ************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Audit rules for identity, sudo and sshd changes] ******************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Auditd runs on real machines (the kernel audit log is host-wide, so not in containers)] ***
+skipping: [olcl-molecule-slurm]
+
+TASK [base : Chrony time sync] *************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Chrony never steps the shared clock inside a container] ***********
+ok: [olcl-molecule-slurm]
+
+TASK [base : Chrony enabled] ***************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Loop image stands in for the data disk (local only)] **************
+ok: [olcl-molecule-slurm]
+
+TASK [base : XFS filesystem on the data disk] **********************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Mount the data disk] **********************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Firewall ruleset (own table; leaves k3s and Docker rules alone)] ***
+ok: [olcl-molecule-slurm]
+
+TASK [base : Firewall unit] ****************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [base : Firewall enabled] *************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm and munge packages] ****************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Munge key exists on the controller] ******************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Read the munge key] **********************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Same munge key on every node] ************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Munge running] ***************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm spool and log directories] *********************************
+ok: [olcl-molecule-slurm] => (item=/var/spool/slurmctld)
+ok: [olcl-molecule-slurm] => (item=/var/spool/slurmd)
+ok: [olcl-molecule-slurm] => (item=/var/log/slurm)
+
+TASK [slurm : Results directory on the XFS data disk] **************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm config (slurm.conf)] ***************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/roles/slurm/templates/slurm.conf.j2
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Job directory] ***************************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Job array demo script] *******************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm controller running] ****************************************
+ok: [olcl-molecule-slurm]
+
+TASK [slurm : Slurm compute daemon running] ************************************
+ok: [olcl-molecule-slurm]
+
+PLAY RECAP *********************************************************************
+olcl-molecule-slurm        : ok=29   changed=0    unreachable=0    failed=0    skipped=3    rescued=0    ignored=0
+
+INFO     [default > idempotence] Executed: Successful
+INFO     [default > verify] Executing
+
+PLAY [Verify] ******************************************************************
+
+TASK [The node registers with the controller and is idle] **********************
+ok: [olcl-molecule-slurm]
+
+TASK [A job runs through the scheduler] ****************************************
+ok: [olcl-molecule-slurm]
+
+PLAY RECAP *********************************************************************
+olcl-molecule-slurm        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+INFO     [default > verify] Executed: Successful
+INFO     [default > destroy] Executing
+
+PLAY [Destroy] *****************************************************************
+
+TASK [Set async_dir for HOME env] **********************************************
+ok: [localhost]
+
+TASK [Destroy molecule instance(s)] ********************************************
+changed: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Wait for instance(s) deletion to complete] *******************************
+FAILED - RETRYING: [localhost]: Wait for instance(s) deletion to complete (299 retries left).
+changed: [localhost] => (item=olcl-molecule-slurm)
+
+TASK [Delete docker networks(s)] ***********************************************
+skipping: [localhost]
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=3    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+INFO     [default > destroy] Executed: Successful
+INFO     [default > scenario] Pruning extra files from scenario ephemeral directory
+INFO     Molecule executed 1 scenario (1 successful)
+
+DETAILS                                                                        
+default > destroy: Executed: Successful
+default > create: Executed: Successful
+default > converge: Executed: Successful
+default > idempotence: Executed: Successful
+default > verify: Executed: Successful
+default > destroy: Executed: Successful
+
+SCENARIO RECAP                                                                 
+default                   : actions=6  successful=6  disabled=0  skipped=0  missing=0  failed=0
+
