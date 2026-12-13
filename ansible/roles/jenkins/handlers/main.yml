@@ -1,0 +1,18 @@
+# Order matters: plugins are installed before Jenkins restarts.
+- name: Install plugins
+  ansible.builtin.command: >-
+    java -jar /opt/jenkins-plugin-manager.jar --war /usr/share/java/jenkins.war
+    --plugin-download-directory /var/lib/jenkins/plugins
+    --plugin-file /var/lib/jenkins/casc/plugins.txt --jenkins-version {{ jenkins_version }}
+  become: true
+  become_user: jenkins
+  changed_when: true
+
+# A reproducible tarball (fixed mtime, sorted, root-owned) so reruns do not change it.
+- name: Publish sample tarball  # noqa: command-instead-of-module
+  ansible.builtin.command: >-
+    tar --sort=name --mtime=@0 --owner=0 --group=0 -czf /var/lib/jenkins/userContent/sample.tgz -C /opt/olcl/sample .
+  changed_when: true
+
+- name: Restart jenkins
+  ansible.builtin.systemd_service: { name: jenkins, state: restarted, daemon_reload: true }

@@ -1,0 +1,15 @@
+.env
+.local/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform.lock.hcl.bak
+crash.log
+__pycache__/
+*.pyc
+.venv/
+kubeconfig*
+*.pem
+*.key
+ansible/inventories/aws/

@@ -1,0 +1,47 @@
+- name: Monitoring service user
+  ansible.builtin.user: { name: monitoring, system: true, shell: /usr/sbin/nologin, create_home: false, groups: [systemd-journal], append: true }
+
+- name: Node exporter binary
+  ansible.builtin.unarchive:
+    src: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    extra_opts: [--strip-components=1, "node_exporter-{{ node_exporter_version }}.linux-amd64/node_exporter"]
+    creates: /usr/local/bin/node_exporter
+
+- name: Node exporter unit
+  ansible.builtin.template: { src: unit.service.j2, dest: /etc/systemd/system/node_exporter.service, mode: "0644" }
+  vars:
+    unit_desc: Prometheus node exporter
+    unit_exec: /usr/local/bin/node_exporter --collector.systemd --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run|var/lib/kubelet|var/lib/rancher)($|/)
+    unit_memory: 64M
+  notify: Restart node_exporter
+
+- name: Node exporter enabled
+  ansible.builtin.systemd_service: { name: node_exporter, enabled: true, state: started, daemon_reload: true }
+
+- name: Alloy directory
+  ansible.builtin.file: { path: "{{ item }}", state: directory, owner: monitoring, mode: "0755" }
+  loop: [/etc/alloy, /var/lib/alloy]
+
+- name: Alloy binary (ships the journal to Loki)
+  ansible.builtin.unarchive:
+    src: "https://github.com/grafana/alloy/releases/download/v{{ alloy_version }}/alloy-linux-amd64.zip"
+    dest: /usr/local/bin
+    remote_src: true
+    creates: /usr/local/bin/alloy-linux-amd64
+
+- name: Alloy config
+  ansible.builtin.template: { src: config.alloy.j2, dest: /etc/alloy/config.alloy, mode: "0644" }
+  notify: Restart alloy
+
+- name: Alloy unit
+  ansible.builtin.template: { src: unit.service.j2, dest: /etc/systemd/system/alloy.service, mode: "0644" }
+  vars:
+    unit_desc: Grafana Alloy log shipper
+    unit_exec: /usr/local/bin/alloy-linux-amd64 run --storage.path=/var/lib/alloy --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy
+    unit_memory: 160M
+  notify: Restart alloy
+
+- name: Alloy enabled
+  ansible.builtin.systemd_service: { name: alloy, enabled: true, state: started, daemon_reload: true }

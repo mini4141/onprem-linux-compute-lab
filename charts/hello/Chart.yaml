@@ -1,0 +1,6 @@
+apiVersion: v2
+name: hello
+description: Sample app for the lab's k3s cluster, plus a Job that writes a result object to MinIO
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

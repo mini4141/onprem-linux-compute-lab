@@ -1,0 +1,113 @@
+- name: Data and config directories
+  ansible.builtin.file: { path: "{{ item }}", state: directory, owner: monitoring, mode: "0755" }
+  loop:
+    - /etc/prometheus/rules
+    - /etc/alertmanager
+    - /etc/loki
+    - "{{ data_mount }}/prometheus"
+    - "{{ data_mount }}/alertmanager"
+    - "{{ data_mount }}/loki"
+    - "{{ data_mount }}/grafana"
+    - /etc/grafana/provisioning/datasources
+    - /etc/grafana/provisioning/dashboards
+    - /var/lib/grafana-dashboards
+
+- name: Prometheus and Alertmanager binaries
+  ansible.builtin.unarchive:
+    src: "https://github.com/prometheus/{{ item.name }}/releases/download/v{{ item.version }}/{{ item.name }}-{{ item.version }}.linux-amd64.tar.gz"
+    dest: /usr/local/bin
+    remote_src: true
+    extra_opts: [--strip-components=1, --wildcards, "*/{{ item.name }}", "*/{{ item.tool }}"]
+    creates: /usr/local/bin/{{ item.name }}
+  loop:
+    - { name: prometheus, version: "{{ prometheus_version }}", tool: promtool }
+    - { name: alertmanager, version: "{{ alertmanager_version }}", tool: amtool }
+
+- name: Loki binary
+  ansible.builtin.unarchive:
+    src: "https://github.com/grafana/loki/releases/download/v{{ loki_version }}/loki-linux-amd64.zip"
+    dest: /usr/local/bin
+    remote_src: true
+    creates: /usr/local/bin/loki-linux-amd64
+
+- name: Grafana
+  ansible.builtin.unarchive:
+    src: "https://dl.grafana.com/oss/release/grafana-{{ grafana_version }}.linux-amd64.tar.gz"
+    dest: /opt
+    remote_src: true
+    creates: /opt/grafana-{{ grafana_version }}
+
+- name: Stable Grafana path
+  ansible.builtin.file: { src: "/opt/grafana-{{ grafana_version }}", dest: /opt/grafana, state: link }
+
+- name: Grafana data owned by the service user
+  ansible.builtin.file: { path: "/opt/grafana-{{ grafana_version }}/data", state: directory, owner: monitoring, mode: "0755" }
+
+- name: Prometheus config
+  ansible.builtin.template: { src: prometheus.yml.j2, dest: /etc/prometheus/prometheus.yml, mode: "0644" }
+  notify: Restart prometheus
+
+- name: Alert rules
+  ansible.builtin.copy: { src: "{{ playbook_dir }}/../observability/rules/", dest: /etc/prometheus/rules/, mode: "0644" }
+  notify: Restart prometheus
+
+- name: Alertmanager config
+  ansible.builtin.template: { src: alertmanager.yml.j2, dest: /etc/alertmanager/alertmanager.yml, mode: "0644" }
+  notify: Restart alertmanager
+
+- name: Loki config
+  ansible.builtin.template: { src: loki.yml.j2, dest: /etc/loki/loki.yml, mode: "0644" }
+  notify: Restart loki
+
+- name: Grafana config and provisioning
+  ansible.builtin.template: { src: "{{ item.src }}", dest: "{{ item.dest }}", mode: "0644" }
+  loop:
+    - { src: grafana.ini.j2, dest: /etc/grafana/grafana.ini }
+    - { src: datasources.yml.j2, dest: /etc/grafana/provisioning/datasources/olcl.yml }
+    - { src: dashboards.yml.j2, dest: /etc/grafana/provisioning/dashboards/olcl.yml }
+  notify: Restart grafana
+
+- name: Cluster health dashboard
+  ansible.builtin.copy: { src: "{{ playbook_dir }}/../observability/dashboards/", dest: /var/lib/grafana-dashboards/, mode: "0644" }
+
+- name: Units
+  ansible.builtin.template: { src: unit.service.j2, dest: "/etc/systemd/system/{{ item.name }}.service", mode: "0644" }
+  loop:
+    - name: prometheus
+      unit_desc: Prometheus
+      unit_exec: >-
+        /usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml
+        --storage.tsdb.path={{ data_mount }}/prometheus --storage.tsdb.retention.time=2d --web.enable-lifecycle
+      unit_memory: 400M
+    - name: alertmanager
+      unit_desc: Alertmanager
+      unit_exec: >-
+        /usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml
+        --storage.path={{ data_mount }}/alertmanager --cluster.listen-address=
+      unit_memory: 64M
+    - name: loki
+      unit_desc: Loki
+      unit_exec: /usr/local/bin/loki-linux-amd64 -config.file=/etc/loki/loki.yml
+      unit_memory: 300M
+    - name: grafana
+      unit_desc: Grafana
+      unit_exec: /opt/grafana/bin/grafana server --homepath /opt/grafana --config /etc/grafana/grafana.ini
+      unit_memory: 300M
+  vars:
+    unit_desc: "{{ item.unit_desc }}"
+    unit_exec: "{{ item.unit_exec }}"
+    unit_memory: "{{ item.unit_memory }}"
+  register: server_units
+
+- name: Restart changed units
+  ansible.builtin.systemd_service: { name: "{{ item.item.name }}", state: restarted, daemon_reload: true }
+  loop: "{{ server_units.results | selectattr('changed') | list }}"
+  loop_control: { label: "{{ item.item.name }}" }
+
+- name: Monitoring services enabled
+  ansible.builtin.systemd_service: { name: "{{ item }}", enabled: true, state: started, daemon_reload: true }
+  loop: [prometheus, alertmanager, loki, grafana]
+
+- name: Prometheus has config and rules that pass promtool
+  ansible.builtin.command: /usr/local/bin/promtool check config /etc/prometheus/prometheus.yml
+  changed_when: false

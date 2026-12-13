@@ -1,0 +1,56 @@
+- name: Java runtime and build tools
+  ansible.builtin.apt: { name: [openjdk-21-jre-headless, python3], state: present }
+
+- name: Agent user
+  ansible.builtin.user: { name: jenkins-agent, system: true, home: /var/lib/jenkins-agent, shell: /bin/bash }
+
+- name: Agent jar from the controller
+  ansible.builtin.get_url:
+    url: "http://{{ controller_ip }}:8080/jnlpJars/agent.jar"
+    dest: /opt/jenkins-agent.jar
+    mode: "0644"
+  notify: Restart jenkins-agent
+
+- name: Agent secret from the controller
+  ansible.builtin.uri:
+    url: "http://{{ controller_ip }}:8080/computer/agent-{{ inventory_hostname }}/jenkins-agent.jnlp"
+    user: admin
+    password: "{{ lab_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: jnlp
+  no_log: true
+
+- name: Agent environment
+  ansible.builtin.copy:
+    dest: /etc/default/jenkins-agent
+    mode: "0600"
+    owner: jenkins-agent
+    content: |
+      JENKINS_URL=http://{{ controller_ip }}:8080/
+      AGENT_NAME=agent-{{ inventory_hostname }}
+      AGENT_SECRET={{ jnlp.content | regex_search('<argument>([0-9a-f]{64})</argument>', '\1') | first }}
+  no_log: true
+  notify: Restart jenkins-agent
+
+- name: Agent unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jenkins-agent.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Jenkins inbound agent
+      Wants=network-online.target
+      After=network-online.target
+      [Service]
+      User=jenkins-agent
+      EnvironmentFile=/etc/default/jenkins-agent
+      ExecStart=/usr/bin/java -Xmx128m -jar /opt/jenkins-agent.jar -url ${JENKINS_URL} -name ${AGENT_NAME} -secret ${AGENT_SECRET} -webSocket -workDir /var/lib/jenkins-agent
+      Restart=always
+      RestartSec=5
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart jenkins-agent
+
+- name: Agent enabled
+  ansible.builtin.systemd_service: { name: jenkins-agent, enabled: true, state: started, daemon_reload: true }

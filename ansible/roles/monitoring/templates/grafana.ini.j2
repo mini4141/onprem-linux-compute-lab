@@ -1,0 +1,23 @@
+# Managed by Ansible
+[server]
+http_port = 3000
+[paths]
+data = {{ data_mount }}/grafana
+provisioning = /etc/grafana/provisioning
+logs = {{ data_mount }}/grafana/log
+[auth.anonymous]
+enabled = true
+org_role = Viewer
+[security]
+admin_user = admin
+admin_password = {{ lab_admin_password }}
+[analytics]
+reporting_enabled = false
+check_for_updates = false
+check_for_plugin_updates = false
+[news]
+news_feed_enabled = false
+[dashboards]
+default_home_dashboard_path = /var/lib/grafana-dashboards/cluster-health.json
+[log]
+mode = console

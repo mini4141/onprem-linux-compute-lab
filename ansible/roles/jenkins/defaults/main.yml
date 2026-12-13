@@ -1,0 +1,7 @@
+jenkins_java_opts:
+  - -Xmx512m
+  - -Djava.awt.headless=true
+  - -Djenkins.install.runSetupWizard=false
+  # notice a lost agent within seconds
+  - -Dhudson.slaves.ChannelPinger.pingIntervalSeconds=5
+  - -Dhudson.slaves.ChannelPinger.pingTimeoutSeconds=10

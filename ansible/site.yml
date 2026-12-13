@@ -1,0 +1,40 @@
+# One playbook for both the local stand-in and the EC2 machines.
+- name: Base OS on every machine
+  hosts: all
+  become: true
+  roles: [base]
+
+- name: MinIO object store across the four XFS drives
+  hosts: storage
+  become: true
+  roles: [minio]
+
+- name: Slurm batch cluster
+  hosts: controller:compute
+  become: true
+  roles: [slurm]
+
+- name: Jenkins controller
+  hosts: controller
+  become: true
+  roles: [jenkins]
+
+- name: Jenkins build agents
+  hosts: agents
+  become: true
+  roles: [jenkins_agent]
+
+- name: Kubernetes cluster (k3s)
+  hosts: k3s_server:k3s_agents
+  become: true
+  roles: [k3s]
+
+- name: Monitoring stack and exporters
+  hosts: all
+  become: true
+  roles: [monitoring]
+
+- name: Ops tooling on the controller
+  hosts: controller
+  become: true
+  roles: [ops_tools]

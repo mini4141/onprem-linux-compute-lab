@@ -1,0 +1,16 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible. Inbound: only the cluster network, k3s pod/service ranges
+# and loopback. No port is open to the internet (EC2 is reached through SSM).
+table inet olcl_fw
+delete table inet olcl_fw
+table inet olcl_fw {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    ip saddr {{ cluster_cidr }} accept
+    ip saddr { 10.42.0.0/16, 10.43.0.0/16 } accept
+    counter comment "dropped inbound"
+  }
+}

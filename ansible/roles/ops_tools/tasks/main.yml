@@ -1,0 +1,33 @@
+- name: Tools directory
+  ansible.builtin.file: { path: /opt/olcl/tools, state: directory, mode: "0755" }
+
+- name: Health report and alert webhook
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../tools/{{ item }}"
+    dest: /opt/olcl/tools/{{ item }}
+    mode: "0755"
+  loop: [health_report.py, alert_sink.py]
+  notify: Restart alert sink
+
+- name: Command alias health-report
+  ansible.builtin.file: { src: /opt/olcl/tools/health_report.py, dest: /usr/local/bin/health-report, state: link }
+
+- name: Alert webhook unit (runs as root because it calls scontrol)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/olcl-alert-sink.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=olcl Alertmanager webhook (drains lost Slurm nodes)
+      After=network-online.target slurmctld.service
+      [Service]
+      Environment=SLURM_NODES={{ groups['compute'] | join(',') }}
+      Environment=PORT=9095
+      ExecStart=/usr/bin/python3 /opt/olcl/tools/alert_sink.py
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart alert sink
+
+- name: Alert webhook enabled
+  ansible.builtin.systemd_service: { name: olcl-alert-sink, enabled: true, state: started, daemon_reload: true }

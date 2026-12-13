@@ -1,0 +1,28 @@
+# Managed by Ansible (olcl slurm role)
+ClusterName={{ slurm_cluster_name }}
+SlurmctldHost={{ groups[slurm_controller_group][0] }}({{ hostvars[groups[slurm_controller_group][0]].node_ip }})
+SlurmUser=slurm
+AuthType=auth/munge
+MpiDefault=none
+ProctrackType=proctrack/linuxproc
+TaskPlugin=task/none
+ReturnToService=2
+SlurmctldTimeout=30
+SlurmdTimeout=20
+InactiveLimit=0
+MinJobAge=3600
+StateSaveLocation=/var/spool/slurmctld
+SlurmdSpoolDir=/var/spool/slurmd
+SlurmctldPidFile=/run/slurmctld.pid
+SlurmdPidFile=/run/slurmd.pid
+SlurmctldLogFile=/var/log/slurm/slurmctld.log
+SlurmdLogFile=/var/log/slurm/slurmd.log
+SchedulerType=sched/backfill
+SelectType=select/cons_tres
+SelectTypeParameters=CR_Core
+JobCompType=jobcomp/none
+JobAcctGatherType=jobacct_gather/none
+{% for h in groups[slurm_compute_group] %}
+NodeName={{ h }} NodeAddr={{ hostvars[h].node_ip }} CPUs={{ [hostvars[h].ansible_processor_vcpus | default(2), 2] | min }} RealMemory={{ slurm_node_memory_mb }} State=UNKNOWN
+{% endfor %}
+PartitionName={{ slurm_partition }} Nodes={{ groups[slurm_compute_group] | join(',') }} Default=YES MaxTime=INFINITE State=UP

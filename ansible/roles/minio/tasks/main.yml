@@ -1,0 +1,78 @@
+- name: MinIO service user
+  ansible.builtin.user: { name: minio-user, system: true, shell: /usr/sbin/nologin, create_home: false }
+
+- name: MinIO and mc binaries (built from source, copied from the control node)
+  ansible.builtin.copy:
+    src: "{{ minio_binary_src }}/{{ item }}"
+    dest: /usr/local/bin/{{ item }}
+    mode: "0755"
+  loop: [minio, mc]
+  when: minio_binary_urls | length == 0
+  notify: Restart minio
+
+- name: MinIO and mc binaries (cloud, presigned URLs into the deploy bucket)
+  ansible.builtin.get_url:
+    url: "{{ minio_binary_urls[item] }}"
+    dest: /usr/local/bin/{{ item }}
+    mode: "0755"
+    checksum: "sha256:{{ lookup('file', minio_binary_src + '/' + item + '.sha256') }}"
+  loop: [minio, mc]
+  when: minio_binary_urls | length > 0
+  notify: Restart minio
+
+- name: Drive directory on the XFS data disk
+  ansible.builtin.file:
+    path: "{{ data_mount }}/minio"
+    state: directory
+    owner: minio-user
+    group: minio-user
+    mode: "0750"
+
+- name: MinIO environment (four nodes, one drive each, erasure coded)
+  ansible.builtin.template: { src: minio.env.j2, dest: /etc/default/minio, mode: "0640", owner: root, group: minio-user }
+  notify: Restart minio
+
+- name: MinIO unit
+  ansible.builtin.template: { src: minio.service.j2, dest: /etc/systemd/system/minio.service, mode: "0644" }
+  notify: Restart minio
+
+- name: MinIO enabled
+  ansible.builtin.systemd_service: { name: minio, enabled: true, state: started, daemon_reload: true }
+
+- name: Apply pending restarts before using the cluster
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the erasure set to form
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9000/minio/health/cluster
+    status_code: 200
+  register: minio_health
+  until: minio_health.status == 200
+  retries: 40
+  delay: 3
+  run_once: true
+
+- name: The ops user has an mc alias for the cluster
+  ansible.builtin.command: >-
+    mc alias set lab http://127.0.0.1:9000 {{ minio_root_user }} {{ minio_root_password }}
+  become: true
+  become_user: "{{ ops_user }}"
+  args: { creates: "/home/{{ ops_user }}/.mc/config.json" }
+  no_log: true
+
+- name: Does the results bucket exist?
+  ansible.builtin.command: mc stat lab/results
+  become: true
+  become_user: "{{ ops_user }}"
+  register: bucket_stat
+  changed_when: false
+  failed_when: false
+  run_once: true
+
+- name: Bucket for job results
+  ansible.builtin.command: mc mb lab/results
+  become: true
+  become_user: "{{ ops_user }}"
+  when: bucket_stat.rc != 0
+  changed_when: true
+  run_once: true

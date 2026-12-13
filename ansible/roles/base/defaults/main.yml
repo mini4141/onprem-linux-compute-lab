@@ -1,0 +1,6 @@
+base_packages: [python3-debian, chrony, auditd, openssh-server, nftables, xfsprogs, acl, unzip, jq, git, python3-venv]
+data_image: /var/lib/olcl-data.img
+data_image_size: 3G
+cluster_cidr: 10.0.0.0/8
+chrony_servers: [ntp.ubuntu.com]
+data_device: ""

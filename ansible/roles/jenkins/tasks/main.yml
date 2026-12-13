@@ -1,0 +1,80 @@
+- name: Java runtime
+  ansible.builtin.apt: { name: [openjdk-21-jre-headless, fontconfig], state: present }
+
+- name: Jenkins apt repository (LTS)
+  ansible.builtin.deb822_repository:
+    name: jenkins
+    types: deb
+    uris: https://pkg.jenkins.io/debian-stable
+    suites: binary/
+    signed_by: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+
+- name: Jenkins package (pinned)
+  ansible.builtin.apt: { name: "jenkins={{ jenkins_version }}", state: present, update_cache: true }
+
+- name: Configuration-as-code and plugin directories
+  ansible.builtin.file: { path: "{{ item }}", state: directory, owner: jenkins, group: jenkins, mode: "0750" }
+  loop: [/var/lib/jenkins/casc, /var/lib/jenkins/plugins, /var/lib/jenkins/jobs/sample-ci, /var/lib/jenkins/userContent]
+
+- name: Plugin installation manager
+  ansible.builtin.get_url:
+    url: "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/{{ plugin_manager_version }}/jenkins-plugin-manager-{{ plugin_manager_version }}.jar"
+    dest: /opt/jenkins-plugin-manager.jar
+    mode: "0644"
+
+- name: Plugin list
+  ansible.builtin.copy: { src: plugins.txt, dest: /var/lib/jenkins/casc/plugins.txt, mode: "0644" }
+  notify: [Install plugins, Restart jenkins]
+
+- name: Jenkins configuration as code
+  ansible.builtin.template: { src: jenkins.yaml.j2, dest: /var/lib/jenkins/casc/jenkins.yaml, owner: jenkins, mode: "0600" }
+  notify: Restart jenkins
+
+- name: Pipeline job from ci/Jenkinsfile
+  ansible.builtin.template: { src: job-config.xml.j2, dest: /var/lib/jenkins/jobs/sample-ci/config.xml, owner: jenkins, mode: "0644" }
+  notify: Restart jenkins
+
+- name: Sample project the pipeline builds
+  ansible.builtin.copy: { src: "{{ playbook_dir }}/../ci/sample/", dest: /opt/olcl/sample/, mode: "0644" }
+  notify: Publish sample tarball
+
+- name: Init script directory
+  ansible.builtin.file: { path: /var/lib/jenkins/init.groovy.d, state: directory, owner: jenkins, mode: "0750" }
+
+- name: Give up on a lost agent after 20 s instead of 5 min, so retry(agent()) re-queues fast
+  ansible.builtin.copy:
+    dest: /var/lib/jenkins/init.groovy.d/olcl-agent-timeout.groovy
+    owner: jenkins
+    mode: "0644"
+    content: |
+      // The plugin reads this static field, not a system property.
+      org.jenkinsci.plugins.workflow.support.steps.ExecutorStepExecution.TIMEOUT_WAITING_FOR_NODE_MILLIS = 20000L
+  notify: Restart jenkins
+
+- name: Override directory
+  ansible.builtin.file: { path: /etc/systemd/system/jenkins.service.d, state: directory, mode: "0755" }
+
+- name: Service settings (no setup wizard, fast agent ping, small heap)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jenkins.service.d/override.conf
+    mode: "0644"
+    content: |
+      [Service]
+      Environment="JAVA_OPTS={{ jenkins_java_opts | join(' ') }}"
+      Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/casc/jenkins.yaml"
+      Environment="LAB_ADMIN_PASSWORD={{ lab_admin_password }}"
+      TimeoutStartSec=600
+  notify: Restart jenkins
+
+- name: Jenkins enabled
+  ansible.builtin.systemd_service: { name: jenkins, enabled: true, state: started, daemon_reload: true }
+
+- name: Apply pending restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Jenkins to answer
+  ansible.builtin.uri: { url: http://127.0.0.1:8080/login, status_code: 200 }
+  register: jenkins_up
+  until: jenkins_up.status == 200
+  retries: 60
+  delay: 5

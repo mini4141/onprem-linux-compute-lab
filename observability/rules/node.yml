@@ -1,0 +1,16 @@
+groups:
+  - name: node
+    rules:
+      - alert: NodeDown
+        expr: up{job="node"} == 0
+        for: 15s
+        labels: { severity: page }
+        annotations:
+          summary: "{{ $labels.node }} is down"
+          description: "Prometheus cannot scrape the node exporter on {{ $labels.node }} ({{ $labels.instance }})."
+      - alert: DataDiskFilling
+        expr: (node_filesystem_avail_bytes{mountpoint="/srv/data"} / node_filesystem_size_bytes{mountpoint="/srv/data"}) < 0.10
+        for: 5m
+        labels: { severity: warn }
+        annotations:
+          summary: "{{ $labels.node }} data disk below 10 percent free"

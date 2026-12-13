@@ -1,0 +1,7 @@
+# Managed by Ansible (olcl base role)
+{% for s in chrony_servers %}
+server {{ s }} iburst
+{% endfor %}
+driftfile /var/lib/chrony/chrony.drift
+makestep 1.0 3
+rtcsync

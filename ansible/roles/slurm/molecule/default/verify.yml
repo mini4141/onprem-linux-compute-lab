@@ -1,0 +1,19 @@
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: The node registers with the controller and is idle
+      ansible.builtin.command: sinfo -h -N -o "%N %T"
+      register: sinfo
+      changed_when: false
+      until: "'idle' in sinfo.stdout"
+      retries: 20
+      delay: 3
+
+    - name: A job runs through the scheduler
+      ansible.builtin.command: srun -N1 -t 1 hostname
+      become_user: ops
+      register: srun
+      changed_when: false
+      failed_when: srun.stdout != "olcl-molecule-slurm"

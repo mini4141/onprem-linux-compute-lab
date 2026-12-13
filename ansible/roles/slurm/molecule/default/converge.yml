@@ -1,0 +1,8 @@
+- name: Converge
+  hosts: all
+  become: true
+  vars_files: [../../../../group_vars/all.yml]
+  vars:
+    cluster_cidr: 172.16.0.0/12
+    data_device: ""
+  roles: [base, slurm]

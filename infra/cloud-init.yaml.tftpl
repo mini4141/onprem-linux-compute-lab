@@ -1,0 +1,5 @@
+#cloud-config
+# Minimal first boot: name the machine. Ansible does everything else over SSM.
+hostname: ${hostname}
+preserve_hostname: false
+package_update: false

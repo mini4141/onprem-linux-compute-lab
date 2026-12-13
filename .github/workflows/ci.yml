@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: 1.14.3 }
+      - name: terraform fmt and validate
+        working-directory: infra
+        run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+      - uses: azure/setup-helm@v4
+        with: { version: v3.19.0 }
+      - name: helm lint
+        run: helm lint charts/hello
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: python unit tests (ops tooling, Python 3.12+ stdlib)
+        run: python -m unittest discover -s tests -v
+      - name: shellcheck
+        run: shellcheck -x -e SC1091 scripts/*.sh
+      - name: ansible-lint
+        run: |
+          pip install -q -r docker/ansible/requirements.txt
+          ansible-galaxy collection install -r docker/ansible/requirements.yml
+          cd ansible && ansible-lint
+
+  molecule:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix: { role: [base, slurm] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: node image (systemd Ubuntu 24.04)
+        run: docker build -t olcl-node:1.0 docker/node
+      - name: tooling
+        run: |
+          pip install -q -r docker/ansible/requirements.txt
+          ansible-galaxy collection install -r docker/ansible/requirements.yml
+      - name: molecule test ${{ matrix.role }}
+        working-directory: ansible/roles/${{ matrix.role }}
+        env: { ANSIBLE_CONFIG: "${{ github.workspace }}/ansible/ansible.cfg", PY_COLORS: "1" }
+        run: molecule test

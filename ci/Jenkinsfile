@@ -1,0 +1,26 @@
+// Build and test the sample project on any Linux agent.
+// retry(conditions: [agent()]) re-queues the whole node block on another agent
+// when the agent it ran on disappears (the node failure drill relies on this).
+// The WORK_SECONDS parameter and build retention are declared in the job config
+// (ansible/roles/jenkins/templates/job-config.xml.j2), so builds never rewrite it.
+
+retry(count: 2, conditions: [agent(), nonresumable()]) {
+  node('linux') {
+    stage('Fetch') {
+      sh '''
+        rm -rf sample && mkdir sample
+        curl -fsS "${JENKINS_URL}userContent/sample.tgz" | tar xz -C sample
+      '''
+    }
+    stage('Build') {
+      sh 'cd sample && sh build.sh "${WORK_SECONDS}"'
+    }
+    stage('Test') {
+      sh 'cd sample && python3 -m unittest -v 2>&1 | tee test.log'
+    }
+    stage('Archive') {
+      archiveArtifacts artifacts: 'sample/dist/*, sample/test.log', fingerprint: true
+      echo "Built on ${env.NODE_NAME}"
+    }
+  }
+}

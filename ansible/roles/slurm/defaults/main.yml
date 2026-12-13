@@ -1,0 +1,5 @@
+slurm_cluster_name: olcl
+slurm_partition: batch
+slurm_node_memory_mb: 512
+slurm_controller_group: controller
+slurm_compute_group: compute

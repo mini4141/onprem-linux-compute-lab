@@ -1,0 +1,63 @@
+- name: Slurm and munge packages
+  ansible.builtin.apt:
+    name: "{{ ['munge', 'slurm-client'] + (['slurmctld'] if inventory_hostname in groups[slurm_controller_group] else [])
+              + (['slurmd'] if inventory_hostname in groups[slurm_compute_group] else []) }}"
+    state: present
+
+- name: Munge key exists on the controller
+  ansible.builtin.command: mungekey --create --keyfile /etc/munge/munge.key
+  args: { creates: /etc/munge/munge.key }
+  delegate_to: "{{ groups[slurm_controller_group][0] }}"
+  run_once: true
+
+- name: Read the munge key
+  ansible.builtin.slurp: { src: /etc/munge/munge.key }
+  register: munge_key
+  delegate_to: "{{ groups[slurm_controller_group][0] }}"
+  run_once: true
+  no_log: true
+
+- name: Same munge key on every node
+  ansible.builtin.copy:
+    content: "{{ munge_key.content | b64decode }}"
+    dest: /etc/munge/munge.key
+    owner: munge
+    group: munge
+    mode: "0400"
+  no_log: true
+  notify: Restart munge
+
+- name: Munge running
+  ansible.builtin.systemd_service: { name: munge, enabled: true, state: started }
+
+- name: Slurm spool and log directories
+  ansible.builtin.file: { path: "{{ item }}", state: directory, owner: slurm, group: slurm, mode: "0755" }
+  loop: [/var/spool/slurmctld, /var/spool/slurmd, /var/log/slurm]
+
+- name: Results directory on the XFS data disk
+  ansible.builtin.file:
+    path: "{{ data_mount }}/slurm"
+    state: directory
+    owner: "{{ ops_user }}"
+    group: "{{ ops_user }}"
+    mode: "0755"
+
+- name: Slurm config (slurm.conf)
+  ansible.builtin.template: { src: slurm.conf.j2, dest: /etc/slurm/slurm.conf, mode: "0644" }
+  notify: [Restart slurmctld, Restart slurmd]
+
+- name: Job directory
+  ansible.builtin.file: { path: /opt/olcl/jobs, state: directory, mode: "0755" }
+  when: inventory_hostname in groups[slurm_controller_group]
+
+- name: Job array demo script
+  ansible.builtin.copy: { src: array-demo.sbatch, dest: /opt/olcl/jobs/, mode: "0755" }
+  when: inventory_hostname in groups[slurm_controller_group]
+
+- name: Slurm controller running
+  ansible.builtin.systemd_service: { name: slurmctld, enabled: true, state: started }
+  when: inventory_hostname in groups[slurm_controller_group]
+
+- name: Slurm compute daemon running
+  ansible.builtin.systemd_service: { name: slurmd, enabled: true, state: started }
+  when: inventory_hostname in groups[slurm_compute_group]

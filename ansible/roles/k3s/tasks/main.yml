@@ -1,0 +1,79 @@
+- name: Server or agent
+  ansible.builtin.set_fact:
+    k3s_is_server: "{{ inventory_hostname in groups['k3s_server'] }}"
+    k3s_unit: "{{ 'k3s' if inventory_hostname in groups['k3s_server'] else 'k3s-agent' }}"
+
+- name: The k3s binary (pinned release, no curl | sh)
+  ansible.builtin.get_url:
+    url: "https://github.com/k3s-io/k3s/releases/download/{{ k3s_version | urlencode }}/k3s"
+    dest: /usr/local/bin/k3s
+    mode: "0755"
+    checksum: "sha256:https://github.com/k3s-io/k3s/releases/download/{{ k3s_version | urlencode }}/sha256sum-amd64.txt"
+  notify: Restart k3s
+
+- name: Point kubectl, crictl and ctr at k3s
+  ansible.builtin.file: { src: /usr/local/bin/k3s, dest: "/usr/local/bin/{{ item }}", state: link }
+  loop: [kubectl, crictl, ctr]
+
+- name: Unit file for k3s
+  ansible.builtin.template: { src: k3s.service.j2, dest: "/etc/systemd/system/{{ k3s_unit }}.service", mode: "0644" }
+  notify: Restart k3s
+
+- name: Config directory for k3s
+  ansible.builtin.file: { path: /etc/rancher/k3s, state: directory, mode: "0755" }
+
+- name: Join token for k3s
+  ansible.builtin.copy:
+    dest: /etc/rancher/k3s/token
+    content: "{{ k3s_token }}\n"
+    mode: "0600"
+  no_log: true
+  notify: Restart k3s
+
+- name: Service for k3s enabled
+  ansible.builtin.systemd_service: { name: "{{ k3s_unit }}", enabled: true, state: started, daemon_reload: true }
+
+- name: Apply pending restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Server-side steps
+  when: k3s_is_server | bool
+  block:
+    - name: Wait for all nodes to be Ready
+      ansible.builtin.command: kubectl get nodes --no-headers
+      register: k3s_nodes
+      changed_when: false
+      until: >-
+        k3s_nodes.rc == 0 and
+        (k3s_nodes.stdout_lines | select('search', ' Ready ') | list | length) == (groups['k3s_server'] + groups['k3s_agents']) | length
+      retries: 60
+      delay: 5
+
+    - name: Helm binary
+      ansible.builtin.unarchive:
+        src: "https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+        extra_opts: [--strip-components=1, linux-amd64/helm]
+        creates: /usr/local/bin/helm
+
+    - name: Sample chart
+      ansible.builtin.copy: { src: "{{ playbook_dir }}/../charts/hello/", dest: /opt/olcl/charts/hello/, mode: "0644" }
+      register: chart_src
+
+    - name: Release present?
+      ansible.builtin.command: helm status hello -n hello
+      environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+      register: hello_status
+      changed_when: false
+      failed_when: false
+
+    - name: Helm install or upgrade the sample app (only when the chart changed)
+      ansible.builtin.command: >-
+        helm upgrade --install hello /opt/olcl/charts/hello -n hello --create-namespace --wait --timeout 5m
+        --set minio.endpoint=http://{{ node_ip }}:9000
+        --set minio.accessKey={{ minio_root_user }} --set minio.secretKey={{ minio_root_password }}
+      environment: { KUBECONFIG: /etc/rancher/k3s/k3s.yaml }
+      when: chart_src.changed or hello_status.rc != 0
+      changed_when: true
+      no_log: true

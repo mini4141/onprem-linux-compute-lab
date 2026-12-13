@@ -1,0 +1,6 @@
+profile: production
+exclude_paths:
+  - roles/*/molecule/
+  - inventories/aws/
+skip_list:
+  - var-naming[no-role-prefix]   # shared cluster vars (node_ip, data_mount, ...) live in group_vars on purpose

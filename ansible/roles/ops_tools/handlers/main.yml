@@ -1,0 +1,2 @@
+- name: Restart alert sink
+  ansible.builtin.systemd_service: { name: olcl-alert-sink, state: restarted, daemon_reload: true }

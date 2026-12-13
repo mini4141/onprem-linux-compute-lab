@@ -1,0 +1,9 @@
+galaxy_info:
+  author: alvieirvansyah
+  description: k3s server and agents plus Helm
+  license: MIT
+  min_ansible_version: "2.18"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+dependencies: []

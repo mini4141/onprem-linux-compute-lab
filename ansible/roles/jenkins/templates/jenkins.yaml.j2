@@ -1,0 +1,34 @@
+# Managed by Ansible: Jenkins configuration as code
+jenkins:
+  systemMessage: "olcl CI farm: controller {{ inventory_hostname }}, agents {{ groups['agents'] | join(', ') }}"
+  numExecutors: 0
+  mode: EXCLUSIVE
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${LAB_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: true
+  crumbIssuer: standard
+  nodes:
+{% for h in groups['agents'] %}
+    - permanent:
+        name: "agent-{{ h }}"
+        labelString: "linux {{ h }}"
+        numExecutors: 1
+        remoteFS: /var/lib/jenkins-agent
+        launcher:
+          inbound:
+            webSocket: true
+            workDirSettings:
+              disabled: false
+              failIfWorkDirIsMissing: false
+              internalDir: remoting
+        retentionStrategy: always
+{% endfor %}
+unclassified:
+  location:
+    url: "http://{{ controller_ip }}:8080/"

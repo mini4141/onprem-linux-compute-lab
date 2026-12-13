@@ -1,0 +1,53 @@
+# Four systemd Ubuntu containers stand in for the four bare-metal machines.
+# Ansible configures them exactly like the EC2 instances in Phase 2.
+name: olcl
+
+x-node: &node
+  image: olcl-node:1.0
+  privileged: true
+  tmpfs: [/run, /run/lock, /tmp]
+  restart: "no"
+  labels:
+    project: onprem-linux-compute-lab
+
+services:
+  node1:
+    <<: *node
+    build: docker/node
+    container_name: olcl-node1
+    hostname: node1
+    networks: { lab: { ipv4_address: 172.30.9.11 } }
+    volumes: [node1-var:/var]
+    ports: ["127.0.0.1:19080:8080"]   # Jenkins
+  node2:
+    <<: *node
+    container_name: olcl-node2
+    hostname: node2
+    networks: { lab: { ipv4_address: 172.30.9.12 } }
+    volumes: [node2-var:/var]
+    ports: ["127.0.0.1:19001:9001"]   # MinIO console
+  node3:
+    <<: *node
+    container_name: olcl-node3
+    hostname: node3
+    networks: { lab: { ipv4_address: 172.30.9.13 } }
+    volumes: [node3-var:/var]
+  node4:
+    <<: *node
+    container_name: olcl-node4
+    hostname: node4
+    networks: { lab: { ipv4_address: 172.30.9.14 } }
+    volumes: [node4-var:/var]
+    ports: ["127.0.0.1:19300:3000", "127.0.0.1:19090:9090"]   # Grafana, Prometheus
+
+networks:
+  lab:
+    labels: { project: onprem-linux-compute-lab }
+    ipam:
+      config: [{ subnet: 172.30.9.0/24 }]
+
+volumes:
+  node1-var: { labels: { project: onprem-linux-compute-lab } }
+  node2-var: { labels: { project: onprem-linux-compute-lab } }
+  node3-var: { labels: { project: onprem-linux-compute-lab } }
+  node4-var: { labels: { project: onprem-linux-compute-lab } }

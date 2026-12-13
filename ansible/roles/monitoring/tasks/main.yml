@@ -1,0 +1,6 @@
+- name: Exporters and log shipper on every node
+  ansible.builtin.import_tasks: agents.yml
+
+- name: Prometheus, Alertmanager, Loki and Grafana on the monitoring node
+  ansible.builtin.import_tasks: server.yml
+  when: inventory_hostname in groups['monitoring']

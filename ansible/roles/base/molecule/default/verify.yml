@@ -1,0 +1,31 @@
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Data disk is XFS
+      ansible.builtin.command: findmnt -n -o FSTYPE /srv/data
+      register: fs
+      changed_when: false
+      failed_when: fs.stdout != "xfs"
+
+    - name: Firewall table is loaded
+      ansible.builtin.command: nft list table inet olcl_fw
+      changed_when: false
+
+    - name: SSH hardening is valid and active in the effective config
+      ansible.builtin.shell: set -o pipefail && /usr/sbin/sshd -T | grep -E '^(permitrootlogin no|passwordauthentication no)$' | wc -l
+      args: { executable: /bin/bash }
+      register: sshd
+      changed_when: false
+      failed_when: sshd.stdout | int != 2
+
+    - name: Ops user exists with the fixed uid
+      ansible.builtin.command: id -u ops
+      register: uid
+      changed_when: false
+      failed_when: uid.stdout != "2001"
+
+    - name: Chrony is running
+      ansible.builtin.command: systemctl is-active chrony
+      changed_when: false

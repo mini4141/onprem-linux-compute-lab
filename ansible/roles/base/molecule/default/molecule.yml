@@ -1,0 +1,25 @@
+# Molecule: the base role on one systemd container (same image as the lab nodes)
+driver:
+  name: docker
+platforms:
+  - name: olcl-molecule-base
+    image: olcl-node:1.0
+    pre_build_image: true
+    privileged: true
+    command: /sbin/init
+    tmpfs: ["/run", "/run/lock", "/tmp"]
+    cgroupns_mode: private
+    docker_host: unix:///var/run/docker.sock
+    labels: { project: onprem-linux-compute-lab }
+    groups: [storage]
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+  inventory:
+    host_vars:
+      olcl-molecule-base: { node_ip: 127.0.0.1 }
+verifier:
+  name: ansible
+scenario:
+  test_sequence: [destroy, create, converge, idempotence, verify, destroy]

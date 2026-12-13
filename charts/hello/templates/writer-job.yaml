@@ -1,0 +1,36 @@
+# A Job that writes a result object to the MinIO bucket (runs on every install/upgrade).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hello-minio
+type: Opaque
+stringData:
+  AWS_ACCESS_KEY_ID: {{ .Values.minio.accessKey | quote }}
+  AWS_SECRET_ACCESS_KEY: {{ .Values.minio.secretKey | quote }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello-writer
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: writer
+          image: {{ .Values.writerImage }}
+          envFrom: [{ secretRef: { name: hello-minio } }]
+          env:
+            - { name: AWS_DEFAULT_REGION, value: us-east-1 }
+            - name: NODE_NAME
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              printf '{"writer":"k3s job","node":"%s","release":"{{ .Release.Name }}","revision":{{ .Release.Revision }}}\n' "$NODE_NAME" > /tmp/hello.json &&
+              aws --endpoint-url {{ .Values.minio.endpoint }} s3 cp /tmp/hello.json s3://{{ .Values.minio.bucket }}/k3s/hello.json &&
+              aws --endpoint-url {{ .Values.minio.endpoint }} s3 ls s3://{{ .Values.minio.bucket }}/k3s/

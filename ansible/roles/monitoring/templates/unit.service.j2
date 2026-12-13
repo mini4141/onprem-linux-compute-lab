@@ -1,0 +1,15 @@
+# Managed by Ansible
+[Unit]
+Description={{ unit_desc }}
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=monitoring
+ExecStart={{ unit_exec }}
+Restart=always
+RestartSec=5
+MemoryMax={{ unit_memory }}
+
+[Install]
+WantedBy=multi-user.target
