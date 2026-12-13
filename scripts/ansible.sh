@@ -4,7 +4,7 @@
 # The repo is mounted at /work, the docker socket for the local docker
 # connection, and ~/.aws read-only for the SSM connection in the cloud.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 tty_flag=(); [[ -t 0 && -t 1 ]] && tty_flag=(-t)
 exec docker run --rm -i "${tty_flag[@]}" --label "project=${SLUG}" \

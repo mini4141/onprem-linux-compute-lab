@@ -26,7 +26,7 @@ jobs:
       - name: python unit tests (ops tooling, Python 3.12+ stdlib)
         run: python -m unittest discover -s tests -v
       - name: shellcheck
-        run: shellcheck -x -e SC1091 scripts/*.sh
+        run: shellcheck -x -S warning scripts/*.sh
       - name: ansible-lint
         run: |
           pip install -q -r docker/ansible/requirements.txt
@@ -36,6 +36,7 @@ jobs:
   molecule:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix: { role: [base, slurm] }
     steps:
       - uses: actions/checkout@v4

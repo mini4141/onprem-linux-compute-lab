@@ -1,3 +1,5 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2034  # settings used by the scripts that source this file
 # Shared settings for the scripts. Source it, don't run it.
 SLUG="onprem-linux-compute-lab"
 COMPOSE_PROJECT="olcl"

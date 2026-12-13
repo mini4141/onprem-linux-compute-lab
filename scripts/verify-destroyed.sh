@@ -3,7 +3,7 @@
 # direct describe for every resource type the project creates. Exit 1 if
 # anything remains.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 R="--region ${AWS_REGION}"
 left=0

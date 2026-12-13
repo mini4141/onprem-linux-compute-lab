@@ -8,7 +8,7 @@
 #     agent, k3s node and MinIO drive come back.
 # Prints a timeline; exits non-zero if any step did not happen.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 source scripts/nodes.sh
 VICTIM=node3

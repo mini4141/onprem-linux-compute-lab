@@ -3,7 +3,7 @@
 #   scripts/smoke.sh <out-dir>     writes slurm-array.txt, jenkins-build.txt,
 #                                  k3s-nodes.txt, minio-put.txt, firewall.txt, health-report.txt
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 source scripts/nodes.sh
 OUT="${1:-.local/smoke}"; mkdir -p "$OUT"

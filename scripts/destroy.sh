@@ -4,10 +4,9 @@
 #  2. Delete EBS snapshots tagged for the project (none are made today, checked anyway).
 #  3. terraform destroy (the transfer bucket is force-destroyable).
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 source scripts/cloud.sh
-P="Project=${SLUG}"
 
 if [[ -s "$NODES_JSON" ]] && aws ec2 describe-instances --region "$AWS_REGION" --instance-ids "$(node_id node1)" \
      --query 'Reservations[0].Instances[0].State.Name' --output text 2>/dev/null | grep -q running; then

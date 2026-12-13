@@ -2,7 +2,7 @@
 # Build the MinIO server and mc client from source (upstream no longer ships
 # binaries or images). Output: .local/bin/minio and .local/bin/mc
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 
 MINIO_TAG="${MINIO_TAG:-RELEASE.2025-10-15T17-29-55Z}"

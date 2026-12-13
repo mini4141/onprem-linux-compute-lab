@@ -6,7 +6,7 @@
 #           Ansible run with zero changes, node failure drill
 # SKIP_MOLECULE=1 / SKIP_LAB=1 skip the slow layers.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 ROOT=$(pwd)
 OUT="$ROOT/${TEST_OUT:-proof/phase1-local/tests}"; LOGS="$ROOT/${LOG_OUT:-proof/phase1-local/logs}"
@@ -47,6 +47,6 @@ if [[ "${SKIP_LAB:-0}" != 1 ]]; then
   run drill drill
 fi
 
-echo; fail=0
-for k in "${!result[@]}"; do echo "${result[$k]}  $k"; [[ ${result[$k]} == PASS ]] || fail=1; done | sort -k2 | tee "$OUT/summary.txt"
+echo
+for k in "${!result[@]}"; do echo "${result[$k]}  $k"; done | sort -k2 | tee "$OUT/summary.txt"
 if grep -q FAIL "$OUT/summary.txt"; then exit 1; fi

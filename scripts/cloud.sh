@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # AWS helpers for the cloud phase. Source it after lib.sh.
 export OLCL_TARGET=aws
 NODES_JSON=.local/tf-nodes.json
@@ -9,7 +10,7 @@ node_id() { python -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.ar
 # Run a shell command on a node through SSM Run Command (no SSH). Prints stdout,
 # returns the command's exit code.
 ssm_run() {
-  local node=$1 cmd=$2 id cid status out
+  local node=$1 cmd=$2 id cid status
   id=$(node_id "$node")
   local b64; b64=$(printf '%s' "$cmd" | base64 -w0)
   cid=$(aws ssm send-command --region "$AWS_REGION" --instance-ids "$id" --document-name AWS-RunShellScript \

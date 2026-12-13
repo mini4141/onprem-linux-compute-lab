@@ -4,7 +4,7 @@
 #   scripts/capture-proof.sh phase2   cloud: screenshots through SSM port forwarding,
 #                                     smoke tests, drill, resources.txt
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 phase="${1:?usage: capture-proof.sh phase1|phase2}"
 

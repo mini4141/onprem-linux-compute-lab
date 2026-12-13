@@ -2,7 +2,7 @@
 # Phase 2: create the four EC2 machines with Terraform, then configure them
 # with the same Ansible playbook over Session Manager (no SSH).
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 source scripts/cloud.sh
 OUT=proof/phase2-cloud/logs; mkdir -p "$OUT" .local

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Helpers to run commands on the lab machines. Source it.
 # OLCL_TARGET=local (docker exec) or aws (SSM send-command; see scripts/cloud.sh)
 OLCL_TARGET="${OLCL_TARGET:-local}"

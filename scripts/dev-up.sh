@@ -2,7 +2,7 @@
 # Start the four local "machines" and configure them with Ansible.
 # Output of the Ansible run goes to .local/logs/ansible-apply.txt
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 source scripts/lib.sh
 
 if [[ ! -f .env ]]; then
