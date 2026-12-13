@@ -50,7 +50,7 @@ inv = {"all": {
     "chrony_servers": ["169.254.169.123"],
     "minio_binary_urls": {"minio": url_minio, "mc": url_mc},
   },
-  "hosts": {n: {"ansible_host": v["instance_id"], "node_ip": v["private_ip"], "data_device": v["data_device"]}
+  "hosts": {n: {"ansible_host": v["instance_id"], "ansible_aws_ssm_instance_id": v["instance_id"], "node_ip": v["private_ip"], "data_device": v["data_device"]}
             for n, v in nodes.items()},
   "children": {
     "controller": {"hosts": {"node1": {}}},

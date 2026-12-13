@@ -1,0 +1,30 @@
+# verify-destroyed onprem-linux-compute-lab 2026-12-13T11:27:38Z region ap-southeast-2
+## tagging API (Project=onprem-linux-compute-lab)
+arn:aws:ec2:ap-southeast-2:<account-id>:security-group-rule/sgr-00a7a75edb2322556
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-001d0be54ea30195c
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-057487a8b3ea852dc
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-014d1d2d49513a175
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-028a813e4a0973cdb
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-0cb9a17fcdb62e823
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-01966c05925830b7c
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-08f716979ecd83845
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-08dfcdaa0da45f5df
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-0e6627d5cb655a6e2
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-04e75811dfa279833
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-0985fcd09a5606dbe
+arn:aws:ec2:ap-southeast-2:<account-id>:security-group-rule/sgr-0219070f0e04fa5a1
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-04a111a4b189dee09
+## direct describe calls
+OK    EC2 instances (not terminated): none
+OK    EBS volumes: none
+OK    EBS snapshots: none
+OK    Elastic IPs: none
+OK    Security groups: none
+OK    VPCs: none
+OK    NAT gateways: none
+OK    S3 buckets: none
+OK    IAM role: none
+OK    IAM instance profile: none
+note: the tagging API still lists ARNs, but every direct describe call is empty (index lag).
+## result: nothing billable left
+verify exit 0

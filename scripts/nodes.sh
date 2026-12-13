@@ -2,6 +2,8 @@
 # Helpers to run commands on the lab machines. Source it.
 # OLCL_TARGET=local (docker exec) or aws (SSM send-command; see scripts/cloud.sh)
 OLCL_TARGET="${OLCL_TARGET:-local}"
+# shellcheck source=scripts/cloud.sh
+[[ "$OLCL_TARGET" == aws && -z "${NODES_JSON:-}" ]] && source "$(dirname "${BASH_SOURCE[0]}")/cloud.sh"
 
 on() {  # on <node> <command...>
   local node=$1; shift

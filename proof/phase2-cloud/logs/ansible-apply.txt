@@ -1,0 +1,1042 @@
+
+PLAY [Base OS on every machine] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:15:11 +0000 (0:00:00.091)       0:00:00.091 ******* 
+ok: [node3]
+ok: [node1]
+ok: [node4]
+ok: [node2]
+
+TASK [base : Set the hostname (cloud machines; containers get it from compose)] ***
+Sunday 13 December 2026  10:15:23 +0000 (0:00:11.513)       0:00:11.604 ******* 
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/group_vars/all.yml:20:15
+
+18
+19 # Cluster layout
+20 in_container: "{{ ansible_virtualization_type | default('') in ['docker', 'container', 'podman'] }}"
+                 ^ column 15
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [node2]
+ok: [node3]
+ok: [node4]
+ok: [node1]
+
+TASK [base : Every node resolves the others by name (containers use Docker DNS, which rewrites /etc/hosts on restart)] ***
+Sunday 13 December 2026  10:15:35 +0000 (0:00:12.025)       0:00:23.629 ******* 
+changed: [node4]
+changed: [node2]
+changed: [node3]
+changed: [node1]
+
+TASK [base : Install base packages] ********************************************
+Sunday 13 December 2026  10:15:43 +0000 (0:00:08.716)       0:00:32.346 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node1]
+changed: [node4]
+
+TASK [base : Ops group] ********************************************************
+Sunday 13 December 2026  10:16:19 +0000 (0:00:35.700)       0:01:08.046 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node1]
+changed: [node4]
+
+TASK [base : Ops user (same uid on every node so Slurm and munge agree)] *******
+Sunday 13 December 2026  10:16:28 +0000 (0:00:09.122)       0:01:17.168 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [base : Ops user may use sudo without a password (keys only, no passwords anywhere)] ***
+Sunday 13 December 2026  10:16:39 +0000 (0:00:10.914)       0:01:28.083 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [base : SSH privilege separation dir (needed by sshd -t)] *****************
+Sunday 13 December 2026  10:16:52 +0000 (0:00:12.744)       0:01:40.827 ******* 
+ok: [node3]
+ok: [node1]
+ok: [node2]
+ok: [node4]
+
+TASK [base : SSH hardening (no root, no passwords, ops group only)] ************
+Sunday 13 December 2026  10:17:01 +0000 (0:00:09.450)       0:01:50.277 ******* 
+changed: [node2]
+changed: [node4]
+changed: [node3]
+changed: [node1]
+
+TASK [base : Audit rules for identity, sudo and sshd changes] ******************
+Sunday 13 December 2026  10:17:15 +0000 (0:00:14.008)       0:02:04.286 ******* 
+changed: [node2]
+changed: [node1]
+changed: [node3]
+changed: [node4]
+
+TASK [base : Auditd runs on real machines (the kernel audit log is host-wide, so not in containers)] ***
+Sunday 13 December 2026  10:17:31 +0000 (0:00:15.373)       0:02:19.659 ******* 
+ok: [node1]
+ok: [node4]
+ok: [node3]
+ok: [node2]
+
+TASK [base : Chrony time sync] *************************************************
+Sunday 13 December 2026  10:17:42 +0000 (0:00:11.503)       0:02:31.163 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [base : Chrony never steps the shared clock inside a container] ***********
+Sunday 13 December 2026  10:17:54 +0000 (0:00:11.642)       0:02:42.805 ******* 
+changed: [node1]
+changed: [node3]
+changed: [node2]
+changed: [node4]
+
+TASK [base : Chrony enabled] ***************************************************
+Sunday 13 December 2026  10:18:08 +0000 (0:00:14.452)       0:02:57.257 ******* 
+ok: [node2]
+ok: [node1]
+ok: [node4]
+ok: [node3]
+
+TASK [base : Loop image stands in for the data disk (local only)] **************
+Sunday 13 December 2026  10:18:19 +0000 (0:00:10.731)       0:03:07.988 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+skipping: [node4]
+
+TASK [base : XFS filesystem on the data disk] **********************************
+Sunday 13 December 2026  10:18:19 +0000 (0:00:00.132)       0:03:08.121 ******* 
+changed: [node4]
+changed: [node1]
+changed: [node3]
+changed: [node2]
+
+TASK [base : Mount the data disk] **********************************************
+Sunday 13 December 2026  10:18:31 +0000 (0:00:11.554)       0:03:19.676 ******* 
+changed: [node2]
+changed: [node3]
+changed: [node4]
+changed: [node1]
+
+TASK [base : Firewall ruleset (own table; leaves k3s and Docker rules alone)] ***
+Sunday 13 December 2026  10:18:43 +0000 (0:00:11.871)       0:03:31.548 ******* 
+changed: [node4]
+changed: [node1]
+changed: [node2]
+changed: [node3]
+
+TASK [base : Firewall unit] ****************************************************
+Sunday 13 December 2026  10:18:56 +0000 (0:00:13.793)       0:03:45.341 ******* 
+changed: [node1]
+changed: [node3]
+changed: [node4]
+changed: [node2]
+
+TASK [base : Firewall enabled] *************************************************
+Sunday 13 December 2026  10:19:08 +0000 (0:00:11.913)       0:03:57.255 ******* 
+changed: [node1]
+changed: [node2]
+changed: [node4]
+changed: [node3]
+
+RUNNING HANDLER [base : Restart chrony] ****************************************
+Sunday 13 December 2026  10:19:19 +0000 (0:00:10.990)       0:04:08.245 ******* 
+changed: [node1]
+changed: [node2]
+changed: [node4]
+changed: [node3]
+
+RUNNING HANDLER [base : Restart ssh] *******************************************
+Sunday 13 December 2026  10:19:29 +0000 (0:00:10.039)       0:04:18.285 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node4]
+changed: [node1]
+
+RUNNING HANDLER [base : Load audit rules] **************************************
+Sunday 13 December 2026  10:19:39 +0000 (0:00:09.949)       0:04:28.235 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node4]
+changed: [node1]
+
+RUNNING HANDLER [base : Reload firewall] ***************************************
+Sunday 13 December 2026  10:19:50 +0000 (0:00:10.392)       0:04:38.627 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node1]
+changed: [node4]
+
+PLAY [MinIO object store across the four XFS drives] ***************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:20:05 +0000 (0:00:14.799)       0:04:53.427 ******* 
+ok: [node1]
+ok: [node2]
+ok: [node3]
+ok: [node4]
+
+TASK [minio : MinIO service user] **********************************************
+Sunday 13 December 2026  10:20:17 +0000 (0:00:12.773)       0:05:06.200 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [minio : MinIO and mc binaries (built from source, copied from the control node)] ***
+Sunday 13 December 2026  10:20:26 +0000 (0:00:09.207)       0:05:15.407 ******* 
+changed: [node3] => (item=minio)
+changed: [node2] => (item=minio)
+changed: [node4] => (item=minio)
+changed: [node1] => (item=minio)
+changed: [node3] => (item=mc)
+changed: [node2] => (item=mc)
+changed: [node4] => (item=mc)
+changed: [node1] => (item=mc)
+
+TASK [minio : MinIO and mc binaries (cloud, presigned URLs into the deploy bucket)] ***
+Sunday 13 December 2026  10:22:15 +0000 (0:01:48.966)       0:07:04.373 ******* 
+skipping: [node1] => (item=minio) 
+skipping: [node1] => (item=mc) 
+skipping: [node2] => (item=minio) 
+skipping: [node2] => (item=mc) 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3] => (item=minio) 
+skipping: [node3] => (item=mc) 
+skipping: [node3]
+skipping: [node4] => (item=minio) 
+skipping: [node4] => (item=mc) 
+skipping: [node4]
+
+TASK [minio : Drive directory on the XFS data disk] ****************************
+Sunday 13 December 2026  10:22:16 +0000 (0:00:00.186)       0:07:04.559 ******* 
+changed: [node1]
+changed: [node4]
+changed: [node2]
+changed: [node3]
+
+TASK [minio : MinIO environment (four nodes, one drive each, erasure coded)] ***
+Sunday 13 December 2026  10:22:26 +0000 (0:00:10.565)       0:07:15.125 ******* 
+changed: [node4]
+changed: [node1]
+changed: [node3]
+changed: [node2]
+
+TASK [minio : MinIO unit] ******************************************************
+Sunday 13 December 2026  10:22:41 +0000 (0:00:14.857)       0:07:29.982 ******* 
+changed: [node4]
+changed: [node2]
+changed: [node1]
+changed: [node3]
+
+TASK [minio : MinIO enabled] ***************************************************
+Sunday 13 December 2026  10:22:53 +0000 (0:00:11.539)       0:07:41.522 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [minio : Apply pending restarts before using the cluster] *****************
+Sunday 13 December 2026  10:23:06 +0000 (0:00:13.012)       0:07:54.535 ******* 
+
+TASK [minio : Apply pending restarts before using the cluster] *****************
+Sunday 13 December 2026  10:23:06 +0000 (0:00:00.022)       0:07:54.557 ******* 
+
+TASK [minio : Apply pending restarts before using the cluster] *****************
+Sunday 13 December 2026  10:23:06 +0000 (0:00:00.026)       0:07:54.583 ******* 
+
+TASK [minio : Apply pending restarts before using the cluster] *****************
+Sunday 13 December 2026  10:23:06 +0000 (0:00:00.028)       0:07:54.612 ******* 
+
+RUNNING HANDLER [minio : Restart minio] ****************************************
+Sunday 13 December 2026  10:23:06 +0000 (0:00:00.028)       0:07:54.640 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node4]
+changed: [node1]
+
+TASK [minio : Wait for the erasure set to form] ********************************
+Sunday 13 December 2026  10:23:17 +0000 (0:00:11.065)       0:08:05.706 ******* 
+ok: [node1]
+
+TASK [minio : The ops user has an mc alias for the cluster] ********************
+Sunday 13 December 2026  10:23:27 +0000 (0:00:10.626)       0:08:16.332 ******* 
+changed: [node1]
+changed: [node2]
+changed: [node3]
+changed: [node4]
+
+TASK [minio : Does the results bucket exist?] **********************************
+Sunday 13 December 2026  10:23:38 +0000 (0:00:10.869)       0:08:27.202 ******* 
+ok: [node1]
+
+TASK [minio : Bucket for job results] ******************************************
+Sunday 13 December 2026  10:23:47 +0000 (0:00:09.100)       0:08:36.302 ******* 
+changed: [node1]
+
+PLAY [Slurm batch cluster] *****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:23:57 +0000 (0:00:10.103)       0:08:46.405 ******* 
+ok: [node1]
+ok: [node3]
+ok: [node2]
+
+TASK [slurm : Slurm and munge packages] ****************************************
+Sunday 13 December 2026  10:24:10 +0000 (0:00:12.177)       0:08:58.582 ******* 
+changed: [node2]
+changed: [node3]
+changed: [node1]
+
+TASK [slurm : Munge key exists on the controller] ******************************
+Sunday 13 December 2026  10:24:55 +0000 (0:00:45.743)       0:09:44.326 ******* 
+ok: [node1]
+
+TASK [slurm : Read the munge key] **********************************************
+Sunday 13 December 2026  10:25:05 +0000 (0:00:09.528)       0:09:53.854 ******* 
+ok: [node1]
+
+TASK [slurm : Same munge key on every node] ************************************
+Sunday 13 December 2026  10:25:15 +0000 (0:00:10.126)       0:10:03.980 ******* 
+changed: [node1]
+changed: [node3]
+changed: [node2]
+
+TASK [slurm : Munge running] ***************************************************
+Sunday 13 December 2026  10:25:29 +0000 (0:00:14.335)       0:10:18.316 ******* 
+ok: [node1]
+ok: [node3]
+ok: [node2]
+
+TASK [slurm : Slurm spool and log directories] *********************************
+Sunday 13 December 2026  10:25:41 +0000 (0:00:11.184)       0:10:29.501 ******* 
+changed: [node2] => (item=/var/spool/slurmctld)
+changed: [node1] => (item=/var/spool/slurmctld)
+changed: [node3] => (item=/var/spool/slurmctld)
+changed: [node1] => (item=/var/spool/slurmd)
+changed: [node2] => (item=/var/spool/slurmd)
+changed: [node3] => (item=/var/spool/slurmd)
+ok: [node1] => (item=/var/log/slurm)
+ok: [node2] => (item=/var/log/slurm)
+ok: [node3] => (item=/var/log/slurm)
+
+TASK [slurm : Results directory on the XFS data disk] **************************
+Sunday 13 December 2026  10:26:00 +0000 (0:00:19.384)       0:10:48.885 ******* 
+changed: [node1]
+changed: [node3]
+changed: [node2]
+
+TASK [slurm : Slurm config (slurm.conf)] ***************************************
+Sunday 13 December 2026  10:26:10 +0000 (0:00:09.853)       0:10:58.738 ******* 
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /work/ansible/roles/slurm/templates/slurm.conf.j2
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [node2]
+changed: [node3]
+changed: [node1]
+
+TASK [slurm : Job directory] ***************************************************
+Sunday 13 December 2026  10:26:24 +0000 (0:00:13.975)       0:11:12.714 ******* 
+skipping: [node2]
+skipping: [node3]
+changed: [node1]
+
+TASK [slurm : Job array demo script] *******************************************
+Sunday 13 December 2026  10:26:34 +0000 (0:00:09.879)       0:11:22.593 ******* 
+skipping: [node2]
+skipping: [node3]
+changed: [node1]
+
+TASK [slurm : Slurm controller running] ****************************************
+Sunday 13 December 2026  10:26:48 +0000 (0:00:13.933)       0:11:36.526 ******* 
+skipping: [node2]
+skipping: [node3]
+changed: [node1]
+
+TASK [slurm : Slurm compute daemon running] ************************************
+Sunday 13 December 2026  10:26:57 +0000 (0:00:09.450)       0:11:45.976 ******* 
+skipping: [node1]
+changed: [node2]
+changed: [node3]
+
+RUNNING HANDLER [slurm : Restart munge] ****************************************
+Sunday 13 December 2026  10:27:06 +0000 (0:00:08.956)       0:11:54.933 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+
+RUNNING HANDLER [slurm : Restart slurmctld] ************************************
+Sunday 13 December 2026  10:27:16 +0000 (0:00:10.368)       0:12:05.302 ******* 
+skipping: [node2]
+skipping: [node3]
+changed: [node1]
+
+RUNNING HANDLER [slurm : Restart slurmd] ***************************************
+Sunday 13 December 2026  10:27:28 +0000 (0:00:11.586)       0:12:16.888 ******* 
+skipping: [node1]
+changed: [node2]
+changed: [node3]
+
+PLAY [Jenkins controller] ******************************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:27:37 +0000 (0:00:09.164)       0:12:26.053 ******* 
+ok: [node1]
+
+TASK [jenkins : Java runtime] **************************************************
+Sunday 13 December 2026  10:27:49 +0000 (0:00:11.990)       0:12:38.043 ******* 
+changed: [node1]
+
+TASK [jenkins : Jenkins apt repository (LTS)] **********************************
+Sunday 13 December 2026  10:28:12 +0000 (0:00:22.429)       0:13:00.472 ******* 
+changed: [node1]
+
+TASK [jenkins : Jenkins package (pinned)] **************************************
+Sunday 13 December 2026  10:28:24 +0000 (0:00:11.995)       0:13:12.468 ******* 
+changed: [node1]
+
+TASK [jenkins : Configuration-as-code and plugin directories] ******************
+Sunday 13 December 2026  10:29:07 +0000 (0:00:43.724)       0:13:56.193 ******* 
+changed: [node1] => (item=/var/lib/jenkins/casc)
+changed: [node1] => (item=/var/lib/jenkins/plugins)
+changed: [node1] => (item=/var/lib/jenkins/jobs/sample-ci)
+changed: [node1] => (item=/var/lib/jenkins/userContent)
+
+TASK [jenkins : Plugin installation manager] ***********************************
+Sunday 13 December 2026  10:29:24 +0000 (0:00:16.685)       0:14:12.879 ******* 
+changed: [node1]
+
+TASK [jenkins : Plugin list] ***************************************************
+Sunday 13 December 2026  10:29:36 +0000 (0:00:11.667)       0:14:24.546 ******* 
+changed: [node1]
+
+TASK [jenkins : Jenkins configuration as code] *********************************
+Sunday 13 December 2026  10:29:49 +0000 (0:00:13.443)       0:14:37.990 ******* 
+changed: [node1]
+
+TASK [jenkins : Pipeline job from ci/Jenkinsfile] ******************************
+Sunday 13 December 2026  10:30:04 +0000 (0:00:14.497)       0:14:52.488 ******* 
+changed: [node1]
+
+TASK [jenkins : Sample project the pipeline builds] ****************************
+Sunday 13 December 2026  10:30:15 +0000 (0:00:11.643)       0:15:04.131 ******* 
+changed: [node1]
+
+TASK [jenkins : Init script directory] *****************************************
+Sunday 13 December 2026  10:30:37 +0000 (0:00:21.837)       0:15:25.969 ******* 
+changed: [node1]
+
+TASK [jenkins : Give up on a lost agent after 20 s instead of 5 min, so retry(agent()) re-queues fast] ***
+Sunday 13 December 2026  10:30:46 +0000 (0:00:08.825)       0:15:34.795 ******* 
+changed: [node1]
+
+TASK [jenkins : Override directory] ********************************************
+Sunday 13 December 2026  10:31:02 +0000 (0:00:15.846)       0:15:50.641 ******* 
+changed: [node1]
+
+TASK [jenkins : Service settings (no setup wizard, fast agent ping, small heap)] ***
+Sunday 13 December 2026  10:31:12 +0000 (0:00:10.554)       0:16:01.196 ******* 
+changed: [node1]
+
+TASK [jenkins : Jenkins enabled] ***********************************************
+Sunday 13 December 2026  10:31:28 +0000 (0:00:15.461)       0:16:16.658 ******* 
+ok: [node1]
+
+TASK [jenkins : Apply pending restarts] ****************************************
+Sunday 13 December 2026  10:31:39 +0000 (0:00:10.964)       0:16:27.622 ******* 
+
+RUNNING HANDLER [jenkins : Install plugins] ************************************
+Sunday 13 December 2026  10:31:39 +0000 (0:00:00.015)       0:16:27.638 ******* 
+changed: [node1]
+
+RUNNING HANDLER [jenkins : Publish sample tarball] *****************************
+Sunday 13 December 2026  10:32:07 +0000 (0:00:28.570)       0:16:56.209 ******* 
+changed: [node1]
+
+RUNNING HANDLER [jenkins : Restart jenkins] ************************************
+Sunday 13 December 2026  10:32:17 +0000 (0:00:09.729)       0:17:05.938 ******* 
+changed: [node1]
+
+TASK [jenkins : Wait for Jenkins to answer] ************************************
+Sunday 13 December 2026  10:32:42 +0000 (0:00:24.855)       0:17:30.794 ******* 
+ok: [node1]
+
+PLAY [Jenkins build agents] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:32:54 +0000 (0:00:11.817)       0:17:42.611 ******* 
+ok: [node3]
+ok: [node4]
+
+TASK [jenkins_agent : Java runtime and build tools] ****************************
+Sunday 13 December 2026  10:33:06 +0000 (0:00:12.363)       0:17:54.975 ******* 
+changed: [node3]
+changed: [node4]
+
+TASK [jenkins_agent : Agent user] **********************************************
+Sunday 13 December 2026  10:33:27 +0000 (0:00:20.904)       0:18:15.879 ******* 
+changed: [node4]
+changed: [node3]
+
+TASK [jenkins_agent : Agent jar from the controller] ***************************
+Sunday 13 December 2026  10:33:37 +0000 (0:00:10.253)       0:18:26.133 ******* 
+changed: [node3]
+changed: [node4]
+
+TASK [jenkins_agent : Agent secret from the controller] ************************
+Sunday 13 December 2026  10:33:46 +0000 (0:00:08.765)       0:18:34.898 ******* 
+ok: [node3]
+ok: [node4]
+
+TASK [jenkins_agent : Agent environment] ***************************************
+Sunday 13 December 2026  10:33:57 +0000 (0:00:11.145)       0:18:46.043 ******* 
+changed: [node4]
+changed: [node3]
+
+TASK [jenkins_agent : Agent unit] **********************************************
+Sunday 13 December 2026  10:34:11 +0000 (0:00:13.601)       0:18:59.644 ******* 
+changed: [node3]
+changed: [node4]
+
+TASK [jenkins_agent : Agent enabled] *******************************************
+Sunday 13 December 2026  10:34:23 +0000 (0:00:12.561)       0:19:12.206 ******* 
+changed: [node3]
+changed: [node4]
+
+RUNNING HANDLER [jenkins_agent : Restart jenkins-agent] ************************
+Sunday 13 December 2026  10:34:35 +0000 (0:00:12.057)       0:19:24.264 ******* 
+changed: [node3]
+changed: [node4]
+
+PLAY [Kubernetes cluster (k3s)] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:34:47 +0000 (0:00:11.933)       0:19:36.198 ******* 
+ok: [node2]
+ok: [node3]
+ok: [node4]
+
+TASK [k3s : Server or agent] ***************************************************
+Sunday 13 December 2026  10:35:00 +0000 (0:00:12.376)       0:19:48.574 ******* 
+ok: [node2]
+ok: [node3]
+ok: [node4]
+
+TASK [k3s : The k3s binary (pinned release, no curl | sh)] *********************
+Sunday 13 December 2026  10:35:00 +0000 (0:00:00.413)       0:19:48.987 ******* 
+changed: [node3]
+changed: [node4]
+changed: [node2]
+
+TASK [k3s : Point kubectl, crictl and ctr at k3s] ******************************
+Sunday 13 December 2026  10:35:13 +0000 (0:00:13.169)       0:20:02.156 ******* 
+changed: [node3] => (item=kubectl)
+changed: [node4] => (item=kubectl)
+changed: [node2] => (item=kubectl)
+changed: [node2] => (item=crictl)
+changed: [node3] => (item=crictl)
+changed: [node4] => (item=crictl)
+changed: [node3] => (item=ctr)
+changed: [node2] => (item=ctr)
+changed: [node4] => (item=ctr)
+
+TASK [k3s : Unit file for k3s] *************************************************
+Sunday 13 December 2026  10:35:27 +0000 (0:00:13.895)       0:20:16.051 ******* 
+changed: [node2]
+changed: [node3]
+changed: [node4]
+
+TASK [k3s : Config directory for k3s] ******************************************
+Sunday 13 December 2026  10:35:42 +0000 (0:00:14.757)       0:20:30.809 ******* 
+changed: [node2]
+changed: [node3]
+changed: [node4]
+
+TASK [k3s : Join token for k3s] ************************************************
+Sunday 13 December 2026  10:35:51 +0000 (0:00:08.937)       0:20:39.747 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node4]
+
+TASK [k3s : Service for k3s enabled] *******************************************
+Sunday 13 December 2026  10:36:03 +0000 (0:00:12.483)       0:20:52.230 ******* 
+changed: [node2]
+changed: [node3]
+changed: [node4]
+
+TASK [k3s : Apply pending restarts] ********************************************
+Sunday 13 December 2026  10:36:35 +0000 (0:00:32.085)       0:21:24.316 ******* 
+
+TASK [k3s : Apply pending restarts] ********************************************
+Sunday 13 December 2026  10:36:35 +0000 (0:00:00.040)       0:21:24.356 ******* 
+
+TASK [k3s : Apply pending restarts] ********************************************
+Sunday 13 December 2026  10:36:35 +0000 (0:00:00.012)       0:21:24.369 ******* 
+
+RUNNING HANDLER [k3s : Restart k3s] ********************************************
+Sunday 13 December 2026  10:36:35 +0000 (0:00:00.011)       0:21:24.380 ******* 
+changed: [node2]
+changed: [node4]
+changed: [node3]
+
+TASK [k3s : Wait for all nodes to be Ready] ************************************
+Sunday 13 December 2026  10:37:06 +0000 (0:00:30.809)       0:21:55.190 ******* 
+skipping: [node3]
+skipping: [node4]
+ok: [node2]
+
+TASK [k3s : Helm binary] *******************************************************
+Sunday 13 December 2026  10:37:15 +0000 (0:00:09.119)       0:22:04.309 ******* 
+skipping: [node3]
+skipping: [node4]
+changed: [node2]
+
+TASK [k3s : Sample chart] ******************************************************
+Sunday 13 December 2026  10:37:29 +0000 (0:00:13.469)       0:22:17.779 ******* 
+skipping: [node3]
+skipping: [node4]
+changed: [node2]
+
+TASK [k3s : Release present?] **************************************************
+Sunday 13 December 2026  10:37:55 +0000 (0:00:26.289)       0:22:44.068 ******* 
+skipping: [node3]
+skipping: [node4]
+ok: [node2]
+
+TASK [k3s : Helm install or upgrade the sample app (only when the chart changed)] ***
+Sunday 13 December 2026  10:38:04 +0000 (0:00:09.060)       0:22:53.128 ******* 
+skipping: [node3]
+skipping: [node4]
+changed: [node2]
+
+PLAY [Monitoring stack and exporters] ******************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:38:45 +0000 (0:00:41.074)       0:23:34.203 ******* 
+ok: [node1]
+ok: [node4]
+ok: [node3]
+ok: [node2]
+
+TASK [monitoring : Monitoring service user] ************************************
+Sunday 13 December 2026  10:38:54 +0000 (0:00:09.079)       0:23:43.283 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+TASK [monitoring : Node exporter binary] ***************************************
+Sunday 13 December 2026  10:39:04 +0000 (0:00:09.582)       0:23:52.865 ******* 
+changed: [node1]
+changed: [node4]
+changed: [node3]
+changed: [node2]
+
+TASK [monitoring : Node exporter unit] *****************************************
+Sunday 13 December 2026  10:39:17 +0000 (0:00:13.273)       0:24:06.139 ******* 
+changed: [node1]
+changed: [node2]
+changed: [node3]
+changed: [node4]
+
+TASK [monitoring : Node exporter enabled] **************************************
+Sunday 13 December 2026  10:39:30 +0000 (0:00:12.550)       0:24:18.689 ******* 
+changed: [node4]
+changed: [node2]
+changed: [node3]
+changed: [node1]
+
+TASK [monitoring : Alloy directory] ********************************************
+Sunday 13 December 2026  10:39:41 +0000 (0:00:11.272)       0:24:29.962 ******* 
+changed: [node1] => (item=/etc/alloy)
+changed: [node3] => (item=/etc/alloy)
+changed: [node4] => (item=/etc/alloy)
+changed: [node2] => (item=/etc/alloy)
+changed: [node3] => (item=/var/lib/alloy)
+changed: [node4] => (item=/var/lib/alloy)
+changed: [node1] => (item=/var/lib/alloy)
+changed: [node2] => (item=/var/lib/alloy)
+
+TASK [monitoring : Alloy binary (ships the journal to Loki)] *******************
+Sunday 13 December 2026  10:39:52 +0000 (0:00:11.176)       0:24:41.138 ******* 
+changed: [node4]
+changed: [node2]
+changed: [node1]
+changed: [node3]
+
+TASK [monitoring : Alloy binary is executable (the zip keeps no mode bits)] ****
+Sunday 13 December 2026  10:40:15 +0000 (0:00:23.174)       0:25:04.312 ******* 
+changed: [node2]
+changed: [node1]
+changed: [node4]
+changed: [node3]
+
+TASK [monitoring : Alloy config] ***********************************************
+Sunday 13 December 2026  10:40:24 +0000 (0:00:08.416)       0:25:12.728 ******* 
+changed: [node4]
+changed: [node3]
+changed: [node2]
+changed: [node1]
+
+TASK [monitoring : Alloy unit] *************************************************
+Sunday 13 December 2026  10:40:36 +0000 (0:00:12.191)       0:25:24.920 ******* 
+changed: [node3]
+changed: [node2]
+changed: [node1]
+changed: [node4]
+
+TASK [monitoring : Alloy enabled] **********************************************
+Sunday 13 December 2026  10:40:49 +0000 (0:00:12.856)       0:25:37.776 ******* 
+changed: [node2]
+changed: [node4]
+changed: [node1]
+changed: [node3]
+
+TASK [monitoring : Alloy is ready (systemd reports started before a bad binary dies)] ***
+Sunday 13 December 2026  10:41:00 +0000 (0:00:10.686)       0:25:48.463 ******* 
+ok: [node3]
+ok: [node1]
+ok: [node2]
+ok: [node4]
+
+TASK [monitoring : Data and config directories] ********************************
+Sunday 13 December 2026  10:41:09 +0000 (0:00:09.631)       0:25:58.095 ******* 
+skipping: [node1] => (item=/etc/prometheus/rules) 
+skipping: [node1] => (item=/etc/alertmanager) 
+skipping: [node1] => (item=/etc/loki) 
+skipping: [node1] => (item=/srv/data/prometheus) 
+skipping: [node1] => (item=/srv/data/alertmanager) 
+skipping: [node2] => (item=/etc/prometheus/rules) 
+skipping: [node1] => (item=/srv/data/loki) 
+skipping: [node2] => (item=/etc/alertmanager) 
+skipping: [node1] => (item=/srv/data/grafana) 
+skipping: [node2] => (item=/etc/loki) 
+skipping: [node1] => (item=/etc/grafana/provisioning/datasources) 
+skipping: [node2] => (item=/srv/data/prometheus) 
+skipping: [node1] => (item=/etc/grafana/provisioning/dashboards) 
+skipping: [node2] => (item=/srv/data/alertmanager) 
+skipping: [node1] => (item=/var/lib/grafana-dashboards) 
+skipping: [node3] => (item=/etc/prometheus/rules) 
+skipping: [node2] => (item=/srv/data/loki) 
+skipping: [node2] => (item=/srv/data/grafana) 
+skipping: [node1]
+skipping: [node3] => (item=/etc/alertmanager) 
+skipping: [node2] => (item=/etc/grafana/provisioning/datasources) 
+skipping: [node3] => (item=/etc/loki) 
+skipping: [node3] => (item=/srv/data/prometheus) 
+skipping: [node2] => (item=/etc/grafana/provisioning/dashboards) 
+skipping: [node3] => (item=/srv/data/alertmanager) 
+skipping: [node2] => (item=/var/lib/grafana-dashboards) 
+skipping: [node3] => (item=/srv/data/loki) 
+skipping: [node2]
+skipping: [node3] => (item=/srv/data/grafana) 
+skipping: [node3] => (item=/etc/grafana/provisioning/datasources) 
+skipping: [node3] => (item=/etc/grafana/provisioning/dashboards) 
+skipping: [node3] => (item=/var/lib/grafana-dashboards) 
+skipping: [node3]
+changed: [node4] => (item=/etc/prometheus/rules)
+changed: [node4] => (item=/etc/alertmanager)
+changed: [node4] => (item=/etc/loki)
+changed: [node4] => (item=/srv/data/prometheus)
+changed: [node4] => (item=/srv/data/alertmanager)
+changed: [node4] => (item=/srv/data/loki)
+changed: [node4] => (item=/srv/data/grafana)
+changed: [node4] => (item=/etc/grafana/provisioning/datasources)
+changed: [node4] => (item=/etc/grafana/provisioning/dashboards)
+changed: [node4] => (item=/var/lib/grafana-dashboards)
+
+TASK [monitoring : Prometheus and Alertmanager binaries] ***********************
+Sunday 13 December 2026  10:41:43 +0000 (0:00:33.662)       0:26:31.758 ******* 
+skipping: [node1] => (item={'name': 'prometheus', 'version': '3.17.0', 'tool': 'promtool'}) 
+skipping: [node1] => (item={'name': 'alertmanager', 'version': '0.35.1', 'tool': 'amtool'}) 
+skipping: [node2] => (item={'name': 'prometheus', 'version': '3.17.0', 'tool': 'promtool'}) 
+skipping: [node2] => (item={'name': 'alertmanager', 'version': '0.35.1', 'tool': 'amtool'}) 
+skipping: [node1]
+skipping: [node3] => (item={'name': 'prometheus', 'version': '3.17.0', 'tool': 'promtool'}) 
+skipping: [node3] => (item={'name': 'alertmanager', 'version': '0.35.1', 'tool': 'amtool'}) 
+skipping: [node2]
+skipping: [node3]
+changed: [node4] => (item={'name': 'prometheus', 'version': '3.17.0', 'tool': 'promtool'})
+changed: [node4] => (item={'name': 'alertmanager', 'version': '0.35.1', 'tool': 'amtool'})
+
+TASK [monitoring : Loki binary] ************************************************
+Sunday 13 December 2026  10:42:14 +0000 (0:00:31.188)       0:27:02.947 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Loki binary is executable (the zip keeps no mode bits)] *****
+Sunday 13 December 2026  10:42:29 +0000 (0:00:14.710)       0:27:17.658 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+ok: [node4]
+
+TASK [monitoring : Grafana] ****************************************************
+Sunday 13 December 2026  10:42:38 +0000 (0:00:08.872)       0:27:26.530 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Stable Grafana path] ****************************************
+Sunday 13 December 2026  10:43:39 +0000 (0:01:01.032)       0:28:27.562 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Grafana data owned by the service user] *********************
+Sunday 13 December 2026  10:43:48 +0000 (0:00:08.974)       0:28:36.537 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Prometheus config] ******************************************
+Sunday 13 December 2026  10:43:57 +0000 (0:00:09.113)       0:28:45.650 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Alert rules] ************************************************
+Sunday 13 December 2026  10:44:10 +0000 (0:00:12.764)       0:28:58.415 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Alertmanager config] ****************************************
+Sunday 13 December 2026  10:44:23 +0000 (0:00:13.044)       0:29:11.460 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Loki config] ************************************************
+Sunday 13 December 2026  10:44:35 +0000 (0:00:12.152)       0:29:23.612 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Grafana config and provisioning] ****************************
+Sunday 13 December 2026  10:44:47 +0000 (0:00:12.080)       0:29:35.693 ******* 
+skipping: [node1] => (item={'src': 'grafana.ini.j2', 'dest': '/etc/grafana/grafana.ini'}) 
+skipping: [node1] => (item={'src': 'datasources.yml.j2', 'dest': '/etc/grafana/provisioning/datasources/olcl.yml'}) 
+skipping: [node1] => (item={'src': 'dashboards.yml.j2', 'dest': '/etc/grafana/provisioning/dashboards/olcl.yml'}) 
+skipping: [node2] => (item={'src': 'grafana.ini.j2', 'dest': '/etc/grafana/grafana.ini'}) 
+skipping: [node2] => (item={'src': 'datasources.yml.j2', 'dest': '/etc/grafana/provisioning/datasources/olcl.yml'}) 
+skipping: [node2] => (item={'src': 'dashboards.yml.j2', 'dest': '/etc/grafana/provisioning/dashboards/olcl.yml'}) 
+skipping: [node1]
+skipping: [node3] => (item={'src': 'grafana.ini.j2', 'dest': '/etc/grafana/grafana.ini'}) 
+skipping: [node3] => (item={'src': 'datasources.yml.j2', 'dest': '/etc/grafana/provisioning/datasources/olcl.yml'}) 
+skipping: [node3] => (item={'src': 'dashboards.yml.j2', 'dest': '/etc/grafana/provisioning/dashboards/olcl.yml'}) 
+skipping: [node2]
+skipping: [node3]
+changed: [node4] => (item={'src': 'grafana.ini.j2', 'dest': '/etc/grafana/grafana.ini'})
+changed: [node4] => (item={'src': 'datasources.yml.j2', 'dest': '/etc/grafana/provisioning/datasources/olcl.yml'})
+changed: [node4] => (item={'src': 'dashboards.yml.j2', 'dest': '/etc/grafana/provisioning/dashboards/olcl.yml'})
+
+TASK [monitoring : Cluster health dashboard] ***********************************
+Sunday 13 December 2026  10:45:13 +0000 (0:00:26.243)       0:30:01.936 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4]
+
+TASK [monitoring : Units] ******************************************************
+Sunday 13 December 2026  10:45:26 +0000 (0:00:12.891)       0:30:14.828 ******* 
+skipping: [node1] => (item={'name': 'prometheus', 'unit_desc': 'Prometheus', 'unit_exec': '/usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/srv/data/prometheus --storage.tsdb.retention.time=2d --web.enable-lifecycle', 'unit_memory': '400M'}) 
+skipping: [node1] => (item={'name': 'alertmanager', 'unit_desc': 'Alertmanager', 'unit_exec': '/usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/srv/data/alertmanager --cluster.listen-address=', 'unit_memory': '64M'}) 
+skipping: [node1] => (item={'name': 'loki', 'unit_desc': 'Loki', 'unit_exec': '/usr/local/bin/loki-linux-amd64 -config.file=/etc/loki/loki.yml', 'unit_memory': '300M'}) 
+skipping: [node1] => (item={'name': 'grafana', 'unit_desc': 'Grafana', 'unit_exec': '/opt/grafana/bin/grafana server --homepath /opt/grafana --config /etc/grafana/grafana.ini', 'unit_memory': '300M'}) 
+skipping: [node2] => (item={'name': 'prometheus', 'unit_desc': 'Prometheus', 'unit_exec': '/usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/srv/data/prometheus --storage.tsdb.retention.time=2d --web.enable-lifecycle', 'unit_memory': '400M'}) 
+skipping: [node2] => (item={'name': 'alertmanager', 'unit_desc': 'Alertmanager', 'unit_exec': '/usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/srv/data/alertmanager --cluster.listen-address=', 'unit_memory': '64M'}) 
+skipping: [node2] => (item={'name': 'loki', 'unit_desc': 'Loki', 'unit_exec': '/usr/local/bin/loki-linux-amd64 -config.file=/etc/loki/loki.yml', 'unit_memory': '300M'}) 
+skipping: [node2] => (item={'name': 'grafana', 'unit_desc': 'Grafana', 'unit_exec': '/opt/grafana/bin/grafana server --homepath /opt/grafana --config /etc/grafana/grafana.ini', 'unit_memory': '300M'}) 
+skipping: [node1]
+skipping: [node3] => (item={'name': 'prometheus', 'unit_desc': 'Prometheus', 'unit_exec': '/usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/srv/data/prometheus --storage.tsdb.retention.time=2d --web.enable-lifecycle', 'unit_memory': '400M'}) 
+skipping: [node3] => (item={'name': 'alertmanager', 'unit_desc': 'Alertmanager', 'unit_exec': '/usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/srv/data/alertmanager --cluster.listen-address=', 'unit_memory': '64M'}) 
+skipping: [node2]
+skipping: [node3] => (item={'name': 'loki', 'unit_desc': 'Loki', 'unit_exec': '/usr/local/bin/loki-linux-amd64 -config.file=/etc/loki/loki.yml', 'unit_memory': '300M'}) 
+skipping: [node3] => (item={'name': 'grafana', 'unit_desc': 'Grafana', 'unit_exec': '/opt/grafana/bin/grafana server --homepath /opt/grafana --config /etc/grafana/grafana.ini', 'unit_memory': '300M'}) 
+skipping: [node3]
+changed: [node4] => (item={'name': 'prometheus', 'unit_desc': 'Prometheus', 'unit_exec': '/usr/local/bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/srv/data/prometheus --storage.tsdb.retention.time=2d --web.enable-lifecycle', 'unit_memory': '400M'})
+changed: [node4] => (item={'name': 'alertmanager', 'unit_desc': 'Alertmanager', 'unit_exec': '/usr/local/bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/srv/data/alertmanager --cluster.listen-address=', 'unit_memory': '64M'})
+changed: [node4] => (item={'name': 'loki', 'unit_desc': 'Loki', 'unit_exec': '/usr/local/bin/loki-linux-amd64 -config.file=/etc/loki/loki.yml', 'unit_memory': '300M'})
+changed: [node4] => (item={'name': 'grafana', 'unit_desc': 'Grafana', 'unit_exec': '/opt/grafana/bin/grafana server --homepath /opt/grafana --config /etc/grafana/grafana.ini', 'unit_memory': '300M'})
+
+TASK [monitoring : Restart changed units] **************************************
+Sunday 13 December 2026  10:45:57 +0000 (0:00:31.157)       0:30:45.985 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+changed: [node4] => (item=prometheus)
+changed: [node4] => (item=alertmanager)
+changed: [node4] => (item=loki)
+changed: [node4] => (item=grafana)
+
+TASK [monitoring : Monitoring services enabled] ********************************
+Sunday 13 December 2026  10:46:18 +0000 (0:00:20.876)       0:31:06.862 ******* 
+skipping: [node1] => (item=prometheus) 
+skipping: [node1] => (item=alertmanager) 
+skipping: [node1] => (item=loki) 
+skipping: [node1] => (item=grafana) 
+skipping: [node2] => (item=prometheus) 
+skipping: [node1]
+skipping: [node2] => (item=alertmanager) 
+skipping: [node2] => (item=loki) 
+skipping: [node2] => (item=grafana) 
+skipping: [node3] => (item=prometheus) 
+skipping: [node2]
+skipping: [node3] => (item=alertmanager) 
+skipping: [node3] => (item=loki) 
+skipping: [node3] => (item=grafana) 
+skipping: [node3]
+changed: [node4] => (item=prometheus)
+changed: [node4] => (item=alertmanager)
+changed: [node4] => (item=loki)
+changed: [node4] => (item=grafana)
+
+TASK [monitoring : Prometheus has config and rules that pass promtool] *********
+Sunday 13 December 2026  10:46:39 +0000 (0:00:21.351)       0:31:28.214 ******* 
+skipping: [node1]
+skipping: [node2]
+skipping: [node3]
+ok: [node4]
+
+TASK [monitoring : Loki, Prometheus, Alertmanager and Grafana answer] **********
+Sunday 13 December 2026  10:46:49 +0000 (0:00:09.400)       0:31:37.614 ******* 
+skipping: [node1] => (item=http://127.0.0.1:3100/ready) 
+skipping: [node1] => (item=http://127.0.0.1:9090/-/ready) 
+skipping: [node1] => (item=http://127.0.0.1:9093/-/ready) 
+skipping: [node1] => (item=http://127.0.0.1:3000/api/health) 
+skipping: [node2] => (item=http://127.0.0.1:3100/ready) 
+skipping: [node2] => (item=http://127.0.0.1:9090/-/ready) 
+skipping: [node2] => (item=http://127.0.0.1:9093/-/ready) 
+skipping: [node2] => (item=http://127.0.0.1:3000/api/health) 
+skipping: [node1]
+skipping: [node3] => (item=http://127.0.0.1:3100/ready) 
+skipping: [node3] => (item=http://127.0.0.1:9090/-/ready) 
+skipping: [node3] => (item=http://127.0.0.1:9093/-/ready) 
+skipping: [node3] => (item=http://127.0.0.1:3000/api/health) 
+skipping: [node2]
+skipping: [node3]
+FAILED - RETRYING: [node4]: monitoring : Loki, Prometheus, Alertmanager and Grafana answer (29 retries left).
+FAILED - RETRYING: [node4]: monitoring : Loki, Prometheus, Alertmanager and Grafana answer (28 retries left).
+FAILED - RETRYING: [node4]: monitoring : Loki, Prometheus, Alertmanager and Grafana answer (27 retries left).
+ok: [node4] => (item=http://127.0.0.1:3100/ready)
+ok: [node4] => (item=http://127.0.0.1:9090/-/ready)
+ok: [node4] => (item=http://127.0.0.1:9093/-/ready)
+ok: [node4] => (item=http://127.0.0.1:3000/api/health)
+
+RUNNING HANDLER [monitoring : Restart node_exporter] ***************************
+Sunday 13 December 2026  10:47:25 +0000 (0:00:36.190)       0:32:13.805 ******* 
+changed: [node3]
+changed: [node1]
+changed: [node2]
+changed: [node4]
+
+RUNNING HANDLER [monitoring : Restart alloy] ***********************************
+Sunday 13 December 2026  10:47:35 +0000 (0:00:10.372)       0:32:24.177 ******* 
+changed: [node3]
+changed: [node4]
+changed: [node1]
+changed: [node2]
+
+RUNNING HANDLER [monitoring : Restart prometheus] ******************************
+Sunday 13 December 2026  10:48:00 +0000 (0:00:24.304)       0:32:48.482 ******* 
+changed: [node4]
+
+RUNNING HANDLER [monitoring : Restart alertmanager] ****************************
+Sunday 13 December 2026  10:48:10 +0000 (0:00:09.937)       0:32:58.419 ******* 
+changed: [node4]
+
+RUNNING HANDLER [monitoring : Restart loki] ************************************
+Sunday 13 December 2026  10:48:19 +0000 (0:00:09.907)       0:33:08.326 ******* 
+changed: [node4]
+
+RUNNING HANDLER [monitoring : Restart grafana] *********************************
+Sunday 13 December 2026  10:48:30 +0000 (0:00:10.363)       0:33:18.690 ******* 
+changed: [node4]
+
+PLAY [Ops tooling on the controller] *******************************************
+
+TASK [Gathering Facts] *********************************************************
+Sunday 13 December 2026  10:48:39 +0000 (0:00:09.177)       0:33:27.868 ******* 
+ok: [node1]
+
+TASK [ops_tools : Tools directory] *********************************************
+Sunday 13 December 2026  10:48:49 +0000 (0:00:10.043)       0:33:37.911 ******* 
+changed: [node1]
+
+TASK [ops_tools : Health report and alert webhook] *****************************
+Sunday 13 December 2026  10:48:58 +0000 (0:00:08.896)       0:33:46.808 ******* 
+changed: [node1] => (item=health_report.py)
+changed: [node1] => (item=alert_sink.py)
+
+TASK [ops_tools : Command alias health-report] *********************************
+Sunday 13 December 2026  10:49:14 +0000 (0:00:16.115)       0:34:02.924 ******* 
+changed: [node1]
+
+TASK [ops_tools : Alert webhook unit (runs as root because it calls scontrol)] ***
+Sunday 13 December 2026  10:49:23 +0000 (0:00:08.809)       0:34:11.733 ******* 
+changed: [node1]
+
+TASK [ops_tools : Alert webhook enabled] ***************************************
+Sunday 13 December 2026  10:49:33 +0000 (0:00:10.572)       0:34:22.305 ******* 
+changed: [node1]
+
+RUNNING HANDLER [ops_tools : Restart alert sink] *******************************
+Sunday 13 December 2026  10:49:43 +0000 (0:00:10.017)       0:34:32.323 ******* 
+changed: [node1]
+
+PLAY RECAP *********************************************************************
+node1                      : ok=89   changed=71   unreachable=0    failed=0    skipped=22   rescued=0    ignored=0   
+node2                      : ok=70   changed=56   unreachable=0    failed=0    skipped=24   rescued=0    ignored=0   
+node3                      : ok=74   changed=60   unreachable=0    failed=0    skipped=29   rescued=0    ignored=0   
+node4                      : ok=86   changed=71   unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+
+
+TASKS RECAP ********************************************************************
+Sunday 13 December 2026  10:49:54 +0000 (0:00:10.482)       0:34:42.805 ******* 
+=============================================================================== 
+minio : MinIO and mc binaries (built from source, copied from the control node) - 108.97s
+monitoring : Grafana --------------------------------------------------- 61.03s
+slurm : Slurm and munge packages --------------------------------------- 45.74s
+jenkins : Jenkins package (pinned) ------------------------------------- 43.72s
+k3s : Helm install or upgrade the sample app (only when the chart changed) -- 41.07s
+monitoring : Loki, Prometheus, Alertmanager and Grafana answer --------- 36.19s
+base : Install base packages ------------------------------------------- 35.70s
+monitoring : Data and config directories ------------------------------- 33.66s
+k3s : Service for k3s enabled ------------------------------------------ 32.09s
+monitoring : Prometheus and Alertmanager binaries ---------------------- 31.19s
+monitoring : Units ----------------------------------------------------- 31.16s
+k3s : Restart k3s ------------------------------------------------------ 30.81s
+jenkins : Install plugins ---------------------------------------------- 28.57s
+k3s : Sample chart ----------------------------------------------------- 26.29s
+monitoring : Grafana config and provisioning --------------------------- 26.24s
+jenkins : Restart jenkins ---------------------------------------------- 24.86s
+monitoring : Restart alloy --------------------------------------------- 24.30s
+monitoring : Alloy binary (ships the journal to Loki) ------------------ 23.17s
+jenkins : Java runtime ------------------------------------------------- 22.43s
+jenkins : Sample project the pipeline builds --------------------------- 21.84s

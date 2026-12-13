@@ -49,7 +49,7 @@ tunnel_down() { docker rm -f olcl-tunnel >/dev/null 2>&1 || true; }
 
 # Mask account ids, instance ids stay (they are destroyed anyway), public IPs go.
 redact() {
-  sed -E 's/[0-9]{12}/<account-id>/g; s/AKIA[0-9A-Z]{16}/<access-key>/g;
+  sed -u -E 's/[0-9]{12}/<account-id>/g; s/AKIA[0-9A-Z]{16}/<access-key>/g;
           s/(PublicIp(Address)?"?[:=] *"?)[0-9.]+/\1<public-ip>/g;
           s/ec2-[0-9-]+\.ap-southeast-2\.compute\.amazonaws\.com/<public-dns>/g'
 }

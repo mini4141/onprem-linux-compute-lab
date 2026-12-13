@@ -1,0 +1,60 @@
+## queued: http://127.0.0.1:8080/queue/item/1/ (previous build #0)
+## build #1: {"_class":"org.jenkinsci.plugins.workflow.job.WorkflowRun","building":false,"result":"SUCCESS"}
+## console
+Started by user admin
+[Pipeline] Start of Pipeline
+[Pipeline] retry
+[Pipeline] {
+[Pipeline] node
+Running on agent-node3 in /var/lib/jenkins-agent/workspace/sample-ci
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Fetch)
+[Pipeline] sh
++ rm -rf sample
++ mkdir sample
++ curl -fsS http://10.90.1.42:8080/userContent/sample.tgz
++ tar xz -C sample
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build)
+[Pipeline] sh
++ cd sample
++ sh build.sh 2
+build host: node3  extra work: 2s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Test)
+[Pipeline] sh
++ cd sample
++ python3 -m unittest -v
++ tee test.log
+test_groups_and_hosts (test_inventory_parser.ParseTest.test_groups_and_hosts) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Archive)
+[Pipeline] archiveArtifacts
+Archiving artifacts
+Recording fingerprints
+[Pipeline] echo
+Built on agent-node3
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // retry
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+
+## agents
+{"_class":"hudson.model.ComputerSet","computer":[{"_class":"hudson.model.Hudson$MasterComputer","displayName":"Built-In Node","offline":false},{"_class":"hudson.slaves.SlaveComputer","displayName":"agent-node3","offline":false},{"_class":"hudson.slaves.SlaveComputer","displayName":"agent-node4","offline":false}]}
+

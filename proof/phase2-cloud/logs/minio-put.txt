@@ -1,0 +1,22 @@
+## mc admin info lab
+
+aws: [ERROR]: 'charmap' codec can't encode character '\u25cf' in position 0: character maps to <undefined>
+## put an object
+
+aws: [ERROR]: 'charmap' codec can't encode characters in position 57-100: character maps to <undefined>
+## mc ls --recursive lab/results
+[2026-12-13 10:38:41 UTC]    67B STANDARD k3s/hello.json
+[2026-12-13 10:50:29 UTC]    44B STANDARD slurm/1/result_1_0.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD slurm/1/result_1_1.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD slurm/1/result_1_2.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD slurm/1/result_1_3.txt
+[2026-12-13 10:50:58 UTC]    49B STANDARD slurm/1/result_1_4.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD slurm/1/result_1_5.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD slurm/1/result_1_6.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD slurm/1/result_1_7.txt
+[2026-12-13 10:54:03 UTC]    21B STANDARD smoke/node1-smoke.txt
+
+## object written by the k3s job
+{"writer":"k3s job","node":"node3","release":"hello","revision":1}
+
+drives_online=4

@@ -1,0 +1,9 @@
+# Phase 2 cloud tests (2026-12-13T11:24:11Z)
+PASS slurm job array (8/8)
+PASS jenkins pipeline on an agent
+PASS k3s 3 Ready nodes + helm app
+PASS minio 4 drives, put and list
+PASS base OS firewall, XFS, sshd
+PASS health report all OK
+PASS node failure drill (logs/cloud-drill.txt)
+PASS ansible second run over SSM: changed=0 on all nodes

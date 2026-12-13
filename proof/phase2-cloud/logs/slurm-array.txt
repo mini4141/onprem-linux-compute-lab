@@ -1,0 +1,41 @@
+## sinfo
+Sun Dec 13 10:50:09 2026
+NODELIST   NODES PARTITION       STATE CPUS    S:C:T MEMORY TMP_DISK WEIGHT AVAIL_FE REASON              
+node2          1    batch*        idle 2       2:1:1    512        0      1   (null) none                
+node3          1    batch*        idle 2       2:1:1    512        0      1   (null) none                
+
+## submitted job array 1
+Sun Dec 13 10:50:26 2026
+             JOBID PARTITION     NAME     USER    STATE       TIME TIME_LIMI  NODES NODELIST(REASON)
+           1_[0-7]     batch   primes      ops  PENDING       0:00 UNLIMITED      1 (InvalidAccount)
+
+## scontrol show job 1 (array summary)
+JobId=1 ArrayJobId=1 ArrayTaskId=7 Account=(null) QOS=(null)
+JobId=8 ArrayJobId=1 ArrayTaskId=6 Account=(null) QOS=(null)
+JobId=7 ArrayJobId=1 ArrayTaskId=5 Account=(null) QOS=(null)
+JobId=6 ArrayJobId=1 ArrayTaskId=4 Account=(null) QOS=(null)
+JobId=5 ArrayJobId=1 ArrayTaskId=3 Account=(null) QOS=(null)
+JobId=4 ArrayJobId=1 ArrayTaskId=2 Account=(null) QOS=(null)
+JobId=3 ArrayJobId=1 ArrayTaskId=1 Account=(null) QOS=(null)
+JobId=2 ArrayJobId=1 ArrayTaskId=0 Account=(null) QOS=(null)
+
+## result files on the compute nodes
+task=0 node=node2 range=0-20000 primes=2262
+task=1 node=node2 range=20000-40000 primes=1941
+task=4 node=node2 range=80000-100000 primes=1755
+task=5 node=node2 range=100000-120000 primes=1709
+task=2 node=node3 range=40000-60000 primes=1854
+task=3 node=node3 range=60000-80000 primes=1780
+task=6 node=node3 range=120000-140000 primes=1709
+task=7 node=node3 range=140000-160000 primes=1673
+## objects in MinIO results/slurm/1/
+[2026-12-13 10:50:29 UTC]    44B STANDARD result_1_0.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD result_1_1.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD result_1_2.txt
+[2026-12-13 10:50:29 UTC]    48B STANDARD result_1_3.txt
+[2026-12-13 10:50:58 UTC]    49B STANDARD result_1_4.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD result_1_5.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD result_1_6.txt
+[2026-12-13 10:50:58 UTC]    50B STANDARD result_1_7.txt
+
+result_files=8 minio_objects=8

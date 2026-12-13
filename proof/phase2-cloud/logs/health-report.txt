@@ -1,0 +1,12 @@
+OK    node node3           exporter up
+OK    node node4           exporter up
+OK    node node2           exporter up
+OK    node node1           exporter up
+OK    slurm node2          idle
+OK    slurm node3          idle
+OK    minio cluster        write quorum ok
+OK    jenkins agent-node3  online
+OK    jenkins agent-node4  online
+
+9/9 checks healthy
+

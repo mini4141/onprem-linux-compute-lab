@@ -1,0 +1,90 @@
+# Deployed resources, 2026-12-13T11:04:16Z, region ap-southeast-2 (from terraform state and describe calls)
+## terraform state list
+data.aws_ami.ubuntu
+data.aws_availability_zones.this
+aws_ebs_volume.data["node1"]
+aws_ebs_volume.data["node2"]
+aws_ebs_volume.data["node3"]
+aws_ebs_volume.data["node4"]
+aws_iam_instance_profile.node
+aws_iam_role.node
+aws_iam_role_policy.transfer_bucket
+aws_iam_role_policy_attachment.ssm_core
+aws_instance.node["node1"]
+aws_instance.node["node2"]
+aws_instance.node["node3"]
+aws_instance.node["node4"]
+aws_internet_gateway.lab
+aws_route_table.lab
+aws_route_table_association.lab
+aws_s3_bucket.transfer
+aws_s3_bucket_lifecycle_configuration.transfer
+aws_s3_bucket_public_access_block.transfer
+aws_security_group.nodes
+aws_subnet.lab
+aws_volume_attachment.data["node1"]
+aws_volume_attachment.data["node2"]
+aws_volume_attachment.data["node3"]
+aws_volume_attachment.data["node4"]
+aws_vpc.lab
+aws_vpc_security_group_egress_rule.all
+aws_vpc_security_group_ingress_rule.intra_cluster
+random_id.bucket
+## EC2 instances
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                                   DescribeInstances                                                                                   |
++--------------------------------+----------------------+-----------+--------------+----------+-----------+-----------------------------------------------------------------------------+
+|  onprem-linux-compute-lab-node2|  i-014d1d2d49513a175 |  t3.small |  10.90.1.245 |  running |  required |  arn:aws:iam::<account-id>:instance-profile/onprem-linux-compute-lab-node   |
+|  onprem-linux-compute-lab-node1|  i-04e75811dfa279833 |  t3.small |  10.90.1.42  |  running |  required |  arn:aws:iam::<account-id>:instance-profile/onprem-linux-compute-lab-node   |
+|  onprem-linux-compute-lab-node4|  i-0985fcd09a5606dbe |  t3.small |  10.90.1.183 |  running |  required |  arn:aws:iam::<account-id>:instance-profile/onprem-linux-compute-lab-node   |
+|  onprem-linux-compute-lab-node3|  i-0cb9a17fcdb62e823 |  t3.small |  10.90.1.194 |  running |  required |  arn:aws:iam::<account-id>:instance-profile/onprem-linux-compute-lab-node   |
++--------------------------------+----------------------+-----------+--------------+----------+-----------+-----------------------------------------------------------------------------+
+## EBS volumes
+-------------------------------------------------------------------------------------------------
+|                                        DescribeVolumes                                        |
++--------------------------------------+-------------------------+------+-----+-------+---------+
+|  onprem-linux-compute-lab-node3-data |  vol-057487a8b3ea852dc  |  gp3 |  4  |  True |  in-use |
+|  None                                |  vol-001d0be54ea30195c  |  gp3 |  20 |  True |  in-use |
+|  None                                |  vol-028a813e4a0973cdb  |  gp3 |  20 |  True |  in-use |
+|  onprem-linux-compute-lab-node2-data |  vol-01966c05925830b7c  |  gp3 |  4  |  True |  in-use |
+|  None                                |  vol-04a111a4b189dee09  |  gp3 |  20 |  True |  in-use |
+|  onprem-linux-compute-lab-node4-data |  vol-08dfcdaa0da45f5df  |  gp3 |  4  |  True |  in-use |
+|  onprem-linux-compute-lab-node1-data |  vol-08f716979ecd83845  |  gp3 |  4  |  True |  in-use |
+|  None                                |  vol-0e6627d5cb655a6e2  |  gp3 |  20 |  True |  in-use |
++--------------------------------------+-------------------------+------+-----+-------+---------+
+## Security group rules (no internet ingress, no SSH)
+---------------------------------------------------------------------------------------------------
+|                                   DescribeSecurityGroupRules                                    |
++-------+-----+------------+-----------------------+----------------------------------------------+
+|  False|  -1 |  None      |  sg-07b8a14f3ab2417f0 |  All traffic between lab nodes               |
+|  True |  -1 |  0.0.0.0/0 |  None                 |  Packages, SSM endpoints, container images   |
++-------+-----+------------+-----------------------+----------------------------------------------+
+## VPC and subnet
+-------------------------------------------
+|              DescribeVpcs               |
++------------------------+----------------+
+|  vpc-0df4009d718e1ba3b |  10.90.0.0/16  |
++------------------------+----------------+
+## NAT gateways (none by design)
+0
+## tagging API
+arn:aws:ec2:ap-southeast-2:<account-id>:security-group-rule/sgr-00a7a75edb2322556
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-001d0be54ea30195c
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-057487a8b3ea852dc
+arn:aws:ec2:ap-southeast-2:<account-id>:vpc/vpc-0df4009d718e1ba3b
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-014d1d2d49513a175
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-028a813e4a0973cdb
+arn:aws:ec2:ap-southeast-2:<account-id>:security-group/sg-07b8a14f3ab2417f0
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-0cb9a17fcdb62e823
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-01966c05925830b7c
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-08f716979ecd83845
+arn:aws:ec2:ap-southeast-2:<account-id>:route-table/rtb-0af2dc68e48dbfa3a
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-08dfcdaa0da45f5df
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-0e6627d5cb655a6e2
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-04e75811dfa279833
+arn:aws:s3:::onprem-linux-compute-lab-ssm-e264f1d0
+arn:aws:ec2:ap-southeast-2:<account-id>:internet-gateway/igw-073fd1530cecc401f
+arn:aws:ec2:ap-southeast-2:<account-id>:subnet/subnet-04ea0e5743c9cbc21
+arn:aws:ec2:ap-southeast-2:<account-id>:instance/i-0985fcd09a5606dbe
+arn:aws:ec2:ap-southeast-2:<account-id>:security-group-rule/sgr-0219070f0e04fa5a1
+arn:aws:ec2:ap-southeast-2:<account-id>:volume/vol-04a111a4b189dee09

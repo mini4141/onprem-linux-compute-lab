@@ -1,0 +1,8 @@
+[11:24:15] drain Slurm and stop services
+
+[11:24:48] delete project snapshots
+[11:24:51] terraform destroy
+aws_iam_role.node: Destruction complete after 1s
+
+Destroy complete! Resources: 28 destroyed.
+[11:27:38] destroy done; run scripts/verify-destroyed.sh
